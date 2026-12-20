@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource-variable/manrope'
+import '@fontsource-variable/oswald'
 import './styles.css'
 import './responsive.css'
 import App from './App'

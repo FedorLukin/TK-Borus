@@ -1,142 +1,43 @@
-import { useState, useRef } from 'react'
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Factory,
-  Warehouse,
-  Ruler,
-  Weight,
-  Plus,
-} from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { catalog, factory, mounting, processing, products, services, type Offering } from './catalog'
 import { SectionHeading } from './Layout'
 
-const slides = [
-  {
-    image: 'steel',
-    heading: ['Металлоконструкции', 'под ключ'],
-    text: 'Изготавливаем и монтируем каркасы зданий, ангары, фермы и навесы. От чертежа до сдачи объекта.',
-    label: 'Наша продукция',
-    link: '#products',
-    topic: 'Изготовление металлоконструкций',
-  },
-  {
-    image: 'cutting',
-    heading: ['Обработка металла', 'по чертежам'],
-    text: 'Режем, гнём и свариваем металл в собственных цехах. Выполняем токарные и кузнечные работы.',
-    label: 'Все услуги',
-    link: processing.path,
-    topic: processing.title,
-  },
-  {
-    image: 'mounting',
-    heading: ['Монтаж стальных', 'конструкций'],
-    text: 'Собираем крупные узлы в цехе, проверяем геометрию и монтируем конструкции на вашей площадке.',
-    label: 'О монтаже',
-    link: mounting.path,
-    topic: mounting.title,
-  },
-]
-
 function Hero({ request }: { request: (topic: string) => void }) {
-  const [index, setIndex] = useState(0)
-  const slide = slides[index]
-  const start = useRef<{ x: number; y: number } | null>(null)
-  function change(step: number) {
-    setIndex((value) => (value + step + slides.length) % slides.length)
-  }
   return (
-    <section
-      className="hero"
-      aria-label="Направления работы"
-      onTouchStart={(event) => {
-        const touch = event.touches[0]
-        start.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
-      }}
-      onTouchEnd={(event) => {
-        if (!start.current) return
-        const touch = event.changedTouches[0]
-        const dx = start.current.x - touch.clientX
-        const dy = start.current.y - touch.clientY
-        if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy)) change(Math.sign(dx))
-        start.current = null
-      }}
-    >
-      <img
-        className="hero-photo"
-        key={slide.image}
-        src={'/images/' + slide.image + '.webp'}
-        alt=""
-        fetchPriority="high"
-      />
+    <section className="hero">
+      <img className="hero-photo" src="/images/structure.webp" alt="" fetchPriority="high" />
       <div className="wrap hero-inner">
-        <div className="hero-content">
-          <p className="eyebrow">Производство в Красноярске</p>
-          <div aria-live="polite" aria-atomic="true">
-            <div className="slide" key={slide.image}>
-              <h1>
-                {slide.heading[0]}
-                <br />
-                {slide.heading[1]}
-              </h1>
-              <p>{slide.text}</p>
-            </div>
-          </div>
-          <div className="actions">
-            <button className="btn" onClick={() => request(slide.topic)}>
-              Запросить расчёт <ArrowUpRight />
-            </button>
-            <a className="btn ghost" href={slide.link}>
-              {slide.label} {index === 0 ? <ArrowDown /> : <ArrowRight />}
-            </a>
-          </div>
-        </div>
-        <div className="controls">
-          <div className="position">
-            <b>0{index + 1}</b>
-            <span className="track">
-              <span style={{ transform: 'translateX(' + index * 100 + '%)' }} />
-            </span>
-            0{slides.length}
-          </div>
-          <div className="arrows">
-            <button aria-label="Предыдущий слайд" onClick={() => change(-1)}>
-              <ArrowLeft />
-            </button>
-            <button aria-label="Следующий слайд" onClick={() => change(1)}>
-              <ArrowRight />
-            </button>
-          </div>
-        </div>
+        <h1>
+          Производство
+          <br />
+          металлоконструкций
+        </h1>
+        <p>Изготавливаем и монтируем каркасы зданий, ангары и навесы в&nbsp;Красноярске.</p>
+        <button className="btn" onClick={() => request('Изготовление металлоконструкций')}>
+          Запросить расчёт <ArrowRight />
+        </button>
       </div>
     </section>
   )
 }
 
-const metrics = [
-  { icon: Factory, value: '1 000 м²', label: 'Производственные площади' },
-  { icon: Warehouse, value: '2 цеха', label: 'На одной площадке' },
-  { icon: Weight, value: '2 кран-балки', label: 'Для работы с крупными узлами' },
-  { icon: Ruler, value: 'до 20 м', label: 'Длина сборочных стапелей' },
-]
-
 export function Stats() {
   return (
-    <section className="stats" aria-label="Производственные мощности">
-      <div className="wrap">
-        {metrics.map(({ icon: Icon, value, label }) => (
-          <div className="stat" key={label}>
-            <Icon aria-hidden="true" size={43} strokeWidth={1.5} />
-            <div>
-              <strong>{value}</strong>
-              <span>{label}</span>
-            </div>
-          </div>
-        ))}
+    <dl className="stats">
+      <div>
+        <dt>Площадь цехов</dt>
+        <dd>1 000 м²</dd>
       </div>
-    </section>
+      <div>
+        <dt>Кран-балки</dt>
+        <dd>2</dd>
+      </div>
+      <div>
+        <dt>Длина стапелей</dt>
+        <dd>до 20 м</dd>
+      </div>
+    </dl>
   )
 }
 
@@ -150,7 +51,7 @@ export function Cards({ items }: { items: Offering[] }) {
           </div>
           <div>
             {item.title}
-            <ArrowUpRight />
+            <ArrowRight />
           </div>
         </a>
       ))}
@@ -183,19 +84,24 @@ export function Process() {
 export function Workshop() {
   return (
     <section className="workshop">
-      <div className="wrap split">
-        <div>
-          <p className="eyebrow">ТК Борус</p>
-          <h2>Своё производство в Красноярске</h2>
-          <p>
-            В двух цехах на Северном шоссе обрабатываем металл и собираем конструкции. Для перемещения тяжёлых
-            заготовок используем две кран-балки. Крупные узлы проверяем на стапелях длиной до 20 метров.
-          </p>
-          <a href={factory.path} className="text-link">
-            О производстве <ArrowRight size={20} />
-          </a>
-        </div>
+      <div className="wrap split block">
         <img src="/images/plant.webp" loading="lazy" alt="Производственный цех с кран-балкой" />
+        <div>
+          <h2>Производство и монтаж</h2>
+          <p>
+            В двух цехах на Северном шоссе режем металл, свариваем детали и собираем крупные узлы на стапелях.
+            До выезда на объект проверяем размеры и сварные швы. Монтаж выполняет наша бригада.
+          </p>
+          <Stats />
+          <div className="actions">
+            <a href={factory.path} className="text-link">
+              О производстве <ArrowRight />
+            </a>
+            <a href={mounting.path} className="text-link">
+              Монтаж на объекте <ArrowRight />
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -209,7 +115,9 @@ function Operations() {
         Металлообработка
       </SectionHeading>
       <div className="operations">
-        <img key={active} src={'/images/' + services[active].image + '.webp'} alt="" loading="lazy" />
+        <div className="preview">
+          <img key={active} src={'/images/' + services[active].image + '.webp'} alt="" loading="lazy" />
+        </div>
         <div>
           {services.map((item, index) => (
             <a
@@ -219,7 +127,7 @@ function Operations() {
               onMouseEnter={() => setActive(index)}
             >
               {item.title}
-              <ArrowUpRight />
+              <ArrowRight />
             </a>
           ))}
         </div>
@@ -269,14 +177,11 @@ export default function Home({ request }: { request: (topic: string) => void }) 
   return (
     <>
       <Hero request={request} />
-      <Stats />
-      <section className="tint" id="products">
-        <div className="wrap block">
-          <SectionHeading link={catalog.path} label="Вся продукция">
-            Наша продукция
-          </SectionHeading>
-          <Cards items={products.slice(0, 6)} />
-        </div>
+      <section className="wrap block" id="products">
+        <SectionHeading link={catalog.path} label="Весь каталог">
+          Продукция
+        </SectionHeading>
+        <Cards items={products.slice(0, 6)} />
       </section>
       <Operations />
       <Workshop />

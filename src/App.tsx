@@ -118,6 +118,7 @@ function About({ page }: { page: Page }) {
               ? 'Перемещаем тяжёлые заготовки кран-балками. Сборку длинных конструкций ведём на стапелях. Отдел технического контроля проверяет геометрию, качество швов и соответствие проекту.'
               : 'Берём на себя весь цикл работ от подготовки спецификации до монтажа на площадке. Также принимаем заказы на отдельные детали и операции по обработке металла.'}
           </p>
+          {plant && <Stats />}
           <a className="text-link" href={contacts.path}>
             Связаться с нами <ArrowRight size={20} />
           </a>
@@ -127,7 +128,6 @@ function About({ page }: { page: Page }) {
           alt={plant ? 'Цех металлообработки' : 'Сварка металлоконструкций'}
         />
       </section>
-      <Stats />
       {plant ? (
         <div className="tint">
           <section className="wrap block">
@@ -190,19 +190,19 @@ function Contacts() {
         <div className="contact-grid">
           <div>
             <Phone />
-            <h3>Телефоны</h3>
+            <h2>Телефоны</h2>
             <a href={phoneLink}>{phone}</a>
             <a href="tel:+79676124280">+7 (967) 612-42-80</a>
           </div>
           <div>
             <Mail />
-            <h3>Электронная почта</h3>
+            <h2>Электронная почта</h2>
             <a href={'mailto:' + email}>{email}</a>
             <a href="mailto:2231616@bk.ru">2231616@bk.ru</a>
           </div>
           <div>
             <MapPin />
-            <h3>Производство</h3>
+            <h2>Производство</h2>
             <p>Красноярск, Северное шоссе, 23</p>
             <a className="text-link" href={mapLink} target="_blank" rel="noreferrer">
               На Яндекс Картах <ArrowUpRight size={20} />
@@ -250,8 +250,11 @@ export default function App({ path }: { path: string }) {
           <section className="cta">
             <div className="wrap">
               <div>
-                <h2>Обсудим ваш проект?</h2>
-                <p>Пришлите чертёж, эскиз или фото с размерами. Подготовим смету и согласуем сроки.</p>
+                <h2>Расчёт стоимости и сроков</h2>
+                <p>
+                  Опишите задачу в заявке или отправьте чертёж с размерами на{' '}
+                  <a href={'mailto:' + email}>{email}</a>.
+                </p>
               </div>
               <button className="btn" onClick={open}>
                 Оставить заявку <ArrowUpRight />

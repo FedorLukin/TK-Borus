@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowDownRight, ArrowUpRight, ChevronDown, Copy, Mail, Menu, Phone, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, Copy, Mail, Menu, Phone, X } from 'lucide-react'
 import {
   catalog,
   company,
@@ -37,14 +37,23 @@ export function Header({ path, request }: { path: string; request: () => void })
   const [mobile, setMobile] = useState(false)
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
+  const hoverTimer = useRef<number>(undefined)
 
   useEffect(() => {
     function close() {
+      window.clearTimeout(hoverTimer.current)
       setActive('')
       setMobile(false)
     }
     function outside(event: Event) {
-      if (!header.current?.contains(event.target as Node)) close()
+      const target = event.target as Node
+      if (
+        !header.current?.contains(target) ||
+        (mobile &&
+          !toggle.current?.contains(target) &&
+          !header.current.querySelector('nav')?.contains(target))
+      )
+        close()
     }
     function escape(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
@@ -58,6 +67,7 @@ export function Header({ path, request }: { path: string; request: () => void })
     document.addEventListener('focusin', outside)
     document.addEventListener('keydown', escape)
     return () => {
+      window.clearTimeout(hoverTimer.current)
       desktop.removeEventListener('change', close)
       document.removeEventListener('pointerdown', outside)
       document.removeEventListener('focusin', outside)
@@ -67,6 +77,7 @@ export function Header({ path, request }: { path: string; request: () => void })
 
   function openRequest() {
     setActive('')
+    if (mobile) toggle.current?.focus()
     setMobile(false)
     request()
   }
@@ -75,6 +86,19 @@ export function Header({ path, request }: { path: string; request: () => void })
     <header ref={header} className="header">
       <div className="wrap header-inner">
         <Brand />
+        <button
+          ref={toggle}
+          className="hamburger"
+          aria-controls="navigation"
+          aria-expanded={mobile}
+          aria-label={mobile ? 'Закрыть меню' : 'Открыть меню'}
+          onClick={() => {
+            setActive('')
+            setMobile(!mobile)
+          }}
+        >
+          {mobile ? <X /> : <Menu />}
+        </button>
         <nav id="navigation" aria-label="Основное меню" className={mobile ? 'opened' : ''}>
           {navigation.map((group) => {
             const open = active === group.path
@@ -84,31 +108,42 @@ export function Header({ path, request }: { path: string; request: () => void })
                 key={group.path}
                 className={current ? 'nav-item current' : 'nav-item'}
                 onMouseEnter={() => {
-                  if (window.matchMedia('(hover: hover) and (min-width: 1081px)').matches)
-                    setActive(group.path)
+                  if (group.items && window.matchMedia('(hover: hover) and (min-width: 1081px)').matches) {
+                    hoverTimer.current = window.setTimeout(() => setActive(group.path), 150)
+                  }
                 }}
-                onMouseLeave={() => {
-                  if (!mobile) setActive('')
+                onMouseLeave={(event) => {
+                  window.clearTimeout(hoverTimer.current)
+                  if (!mobile && !event.currentTarget.querySelector('.submenu :focus-visible')) setActive('')
                 }}
                 onBlur={(event) => {
                   if (!event.currentTarget.contains(event.relatedTarget) && !mobile) setActive('')
                 }}
               >
-                <a href={group.path}>{group.title}</a>
+                <a href={group.path} aria-current={path === group.path ? 'page' : undefined}>
+                  {group.title}
+                </a>
                 {group.items && (
                   <>
                     <button
                       type="button"
                       aria-label={'Подменю «' + group.title + '»'}
                       aria-expanded={open}
-                      onClick={() => setActive(open ? '' : group.path)}
+                      onClick={() => {
+                        window.clearTimeout(hoverTimer.current)
+                        setActive(open ? '' : group.path)
+                      }}
                     >
                       <ChevronDown size={16} />
                     </button>
                     {open && (
                       <div className="submenu">
                         {group.items.map((item) => (
-                          <a key={item.path} href={item.path}>
+                          <a
+                            key={item.path}
+                            href={item.path}
+                            aria-current={path === item.path ? 'page' : undefined}
+                          >
                             {item.title}
                           </a>
                         ))}
@@ -134,20 +169,7 @@ export function Header({ path, request }: { path: string; request: () => void })
           <span>{phone}</span>
         </a>
         <button className="btn header-request" onClick={openRequest}>
-          Оставить заявку <ArrowUpRight />
-        </button>
-        <button
-          ref={toggle}
-          className="hamburger"
-          aria-controls="navigation"
-          aria-expanded={mobile}
-          aria-label={mobile ? 'Закрыть меню' : 'Открыть меню'}
-          onClick={() => {
-            setActive('')
-            setMobile(!mobile)
-          }}
-        >
-          {mobile ? <X /> : <Menu />}
+          Оставить заявку
         </button>
       </div>
     </header>
@@ -156,6 +178,7 @@ export function Header({ path, request }: { path: string; request: () => void })
 
 export function Inquiry({ subject, close }: { subject: string; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
   const [description, setDescription] = useState('')
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
@@ -172,6 +195,11 @@ export function Inquiry({ subject, close }: { subject: string; close: () => void
     element.showModal()
     return () => element.close()
   }, [])
+  useEffect(() => {
+    heading.current?.focus()
+    dialog.current?.scrollTo(0, 0)
+  }, [draft])
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(body)
@@ -184,22 +212,26 @@ export function Inquiry({ subject, close }: { subject: string; close: () => void
     <dialog
       ref={dialog}
       aria-labelledby="modal-title"
-      onCancel={close}
+      onClose={close}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close()
+        if (e.target === e.currentTarget) e.currentTarget.close()
       }}
     >
       <div className="modal-body">
-        <button className="close" aria-label="Закрыть" onClick={close}>
+        <button className="close" aria-label="Закрыть" onClick={() => dialog.current?.close()}>
           <X />
         </button>
-        <h2 id="modal-title">{draft ? 'Черновик заявки' : 'Обсудить проект'}</h2>
+        <h2 ref={heading} id="modal-title" tabIndex={-1}>
+          {draft ? 'Черновик заявки' : 'Запросить расчёт'}
+        </h2>
         {draft ? (
           <>
             <p>
               Откройте письмо, прикрепите чертежи при наличии и отправьте его на <b>{email}</b>.
             </p>
-            <div className="draft">{body}</div>
+            <div className="draft" tabIndex={0} role="region" aria-label="Текст письма">
+              {body}
+            </div>
             <div className="actions">
               <a className="btn" href={mailto}>
                 Открыть почту <Mail />
@@ -226,7 +258,25 @@ export function Inquiry({ subject, close }: { subject: string; close: () => void
               setDraft(true)
             }}
           >
-            <p>Подготовим письмо для {email}. Чертежи можно добавить в почтовом приложении.</p>
+            <p>
+              Подготовим черновик письма для <span>{email}</span>. Чертежи можно прикрепить в почтовом
+              приложении.
+            </p>
+            <label>
+              Задача <span>Обязательное поле</span>
+              <textarea
+                required
+                name="description"
+                maxLength={900}
+                value={description}
+                placeholder={subject + '. Укажите размеры, количество и сроки.'}
+                onChange={(event) => {
+                  const value = event.target.value
+                  event.target.setCustomValidity(value.trim() ? '' : 'Опишите задачу')
+                  setDescription(value)
+                }}
+              />
+            </label>
             <label>
               Имя
               <input
@@ -249,18 +299,8 @@ export function Inquiry({ subject, close }: { subject: string; close: () => void
                 onChange={(event) => setContact(event.target.value)}
               />
             </label>
-            <label>
-              Задача
-              <textarea
-                required
-                maxLength={900}
-                value={description}
-                placeholder={subject + '. Укажите размеры, количество и сроки.'}
-                onChange={(event) => setDescription(event.target.value)}
-              />
-            </label>
-            <button className="btn" disabled={!description.trim()}>
-              Подготовить письмо <ArrowUpRight />
+            <button className="btn">
+              Подготовить письмо <ArrowRight />
             </button>
           </form>
         )}
@@ -319,7 +359,7 @@ export function SectionHeading({
     <div className="section-heading">
       <h2>{children}</h2>
       <a className="text-link" href={link}>
-        {label} <ArrowDownRight size={19} />
+        {label} <ArrowRight size={19} />
       </a>
     </div>
   )
