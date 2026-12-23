@@ -48,6 +48,7 @@
   .operations, .split, .questions { gap: 4%; }
   .split.page { grid-template-columns: 1.15fr .85fr; }
   .split.page img { aspect-ratio: 1; }
+  .benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: 1fr 1fr; gap: 32px; }
   .hero h1 { font-size: min(5.5vw, 54px); }
   .hero-inner { min-height: 420px; }
@@ -57,7 +58,7 @@
   .cta .btn { flex-shrink: 0; }
 }
 @media (max-width: 820px) {
-  .split, .split.page, .questions, .contact-grid { grid-template-columns: 1fr; gap: 28px; }
+  .split, .split.page, .questions { grid-template-columns: 1fr; gap: 28px; }
   .split img, .split.page img { aspect-ratio: 1.85; max-height: 390px; }
   .cta .wrap { flex-direction: column; align-items: start; }
   .operations { grid-template-columns: 1fr; gap: 22px; }
@@ -68,10 +69,6 @@
   .hero-inner { min-height: 380px; }
   .hero h1 { font-size: 6vw; }
   .hero p { max-width: 48vw; font-size: 16px; }
-  .contact-grid { gap: 0; margin: 30px 0 0; }
-  .contact-grid > div { padding: 18px 0; }
-  .contact-grid > div > svg { float: left; width: 20px; margin-right: 10px; }
-  .contact-grid h2 { font-size: 20px; margin: 0 0 8px; }
 }
 @media (max-width: 680px) {
   :root { --header: 68px; --space: 48px; }
@@ -98,7 +95,14 @@
   h3 { font-size: 19px; }
   .section-heading { margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
   .section-heading .text-link { font-size: 14px; gap: 4px; }
-  .cards, .steps { grid-template-columns: 1fr; }
+  .cards, .steps, .benefit-grid { grid-template-columns: 1fr; }
+  .benefit-grid > div { padding: 22px; }
+  .benefit-grid > div:not(.plant-benefit) { display: grid; grid-template-columns: 26px 1fr; gap: 8px 16px; }
+  .benefit-grid h3 { font-size: 19px; align-self: center; }
+  .benefit-grid svg { margin: 0; width: 26px; height: 26px; }
+  .benefit-grid p { font-size: 15px; }
+  .benefit-grid > div:not(.plant-benefit) p { grid-column: 2; margin-top: 0; }
+  .plant-benefit { min-height: 215px; }
   .steps { margin-top: 24px; gap: 20px; }
   .steps li { padding: 18px 0 0; }
   .steps p { margin-top: 8px; }
@@ -122,9 +126,6 @@
   .footer-main { padding-block: 32px; font-size: 14px; gap: 26px 10px; }
   .footer-main .brand, .footer-main div:last-child { grid-column: span 2; }
   .legal { font-size: 12px; flex-wrap: wrap; gap: 14px; }
-  .modal-body { padding: 38px 21px 24px; }
-  .modal-body h2 { font-size: 23px; }
-  .modal-body p { font-size: 15px; }
 }
 @media (max-width: 405px) {
   .hero-photo { height: 58%; object-position: calc(52% + 50vw - 200px) bottom; }

@@ -21,7 +21,6 @@
 
 * { box-sizing: border-box; }
 body, h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
-body:has(dialog[open]) { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; color: inherit; }
 button { border: 0; padding: 0; background: none; cursor: pointer; }
@@ -191,20 +190,42 @@ details p { padding-bottom: 24px; max-width: 65ch; }
 .detail li { display: flex; gap: 12px; align-items: baseline; padding-block: 7px; }
 .detail svg, .contact-grid svg { color: var(--blue); }
 .detail li svg { align-self: flex-start; }
-.contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 44px 0; }
-.contact-grid > div { padding: 24px 0; border-top: 1px solid #bcc9d6; }
-.contact-grid h2 { font-size: 22px; margin: 18px 0 14px; letter-spacing: -.025em; }
-.contact-grid a, .contact-grid p { display: block; font-weight: 600; padding-block: 8px; line-height: 1.5; }
 #details[open] svg { transform: rotate(180deg); }
 #details dl { padding-bottom: 28px; }
 #details dl div { display: grid; grid-template-columns: 32% 1fr; gap: 18px; padding: 14px 0; }
 #details dt { color: var(--muted); }
 #details dd { font-weight: 650; line-height: 1.6; }
 
+/* Преимущества */
+.benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: #d3deeb;
+}
+.benefit-grid > div {
+  padding: clamp(24px, 2.4vw, 42px);
+  background: white;
+}
+.benefit-grid svg { color: var(--blue); margin-bottom: 24px; }
+.benefit-grid h3 { font-size: clamp(21px, 1.6vw, 26px); }
+.benefit-grid p { margin-top: 12px; line-height: 1.55; }
+.benefit-grid .plant-benefit {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  color: white;
+  background: #132d4c;
+}
+.plant-benefit img, .plant-benefit::after { position: absolute; inset: 0; height: 100%; z-index: -1; }
+.plant-benefit::after { content: ''; background: linear-gradient(0deg,#071d36fa 0%,#071d36db 52%,#0a1e3525 100%); }
+.plant-benefit p { color: #f0f5ff; }
+
 /* Обратная связь */
 .cta { color: white; background: #10243b; }
 .cta p { color: #e0e9f4; }
-.cta a { text-decoration: underline; text-underline-offset: 4px; }
 .cta .btn { color: var(--ink); background: white; }
 .cta .btn:hover { background: #dce9ff; }
 .cta :focus-visible { outline-color: white; }
@@ -215,24 +236,6 @@ footer { background: white; }
 .footer-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 28px; padding-block: 50px; }
 .footer-main div { display: grid; gap: 12px; font-weight: 650; }
 footer a:hover { color: var(--blue); }
-.legal { padding-block: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-dialog { width: min(94%, 560px); max-height: 92dvh; padding: 0; border: none; border-radius: 8px; overscroll-behavior: contain; color: var(--ink); }
-dialog[open] { animation: lift .25s ease-out; }
-dialog::backdrop { background: #071629a3; backdrop-filter: blur(4px); }
-.modal-body { padding: 44px; position: relative; }
-.modal-body h2 { font-size: 30px; padding-right: 20px; outline: none; }
-.modal-body form .btn { width: 100%; }
-.modal-body label span { float: right; font-weight: 500; font-size: 13px; color: var(--muted); }
-.modal-body input::placeholder, .modal-body textarea::placeholder { color: #5a687a; }
-.modal-body p { margin: 16px 0 26px; text-wrap: pretty; }
-.modal-body p span, .modal-body p b { white-space: nowrap; }
-.close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
-.close:hover { background: var(--paper); }
-label { display: block; font-size: 14px; font-weight: 680; margin-bottom: 18px; }
-input, textarea { display: block; width: 100%; border: 1px solid #8190a3; border-radius: var(--radius); margin-top: 7px; font-size: 16px; padding: 12px; font-weight: 500; }
-textarea { min-height: 110px; resize: vertical; }
-.draft { background: var(--paper); padding: 18px; white-space: pre-line; overflow-wrap: anywhere; max-height: 30vh; overflow: auto; margin-bottom: 20px; border-radius: 8px; }
-.edit { display: block; margin-top: 14px; min-height: 44px; text-decoration: underline; color: var(--muted); }
-[role=status] { font-size: 14px; color: var(--muted); }
+.legal { flex-wrap: wrap; padding-block: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 @keyframes lift { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes appear { from { opacity: .46; } to { opacity: 1; } }

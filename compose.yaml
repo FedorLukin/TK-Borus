@@ -1,6 +1,20 @@
+name: tk-borus
 services:
   web:
-    build: .
+    build:
+      context: .
+      target: ${BUILD_TARGET:-web}
     ports:
-      - "${PORT:-8080}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:8080"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/kontakty/"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

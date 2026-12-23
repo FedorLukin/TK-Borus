@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node --import tsx prerender.tsx",
     "preview": "vite preview",
+    "package:vps": "npm run build && node scripts/package.mjs",
     "test:ui": "npm run build && node --test tests/ui.test.mjs"
   },
   "dependencies": {

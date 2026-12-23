@@ -3,6 +3,7 @@ import '@fontsource-variable/manrope'
 import '@fontsource-variable/oswald'
 import './styles.css'
 import './responsive.css'
+import './inquiry.css'
 import App from './App'
 
 const root = document.getElementById('root')!

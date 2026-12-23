@@ -1,7 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, Mail, MapPin, Phone } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Paperclip,
+  Mail,
+  MapPin,
+  Phone,
+} from 'lucide-react'
 import Home, { Cards, Process, Stats, Workshop } from './Home'
-import { Footer, Header, Inquiry, SectionHeading } from './Layout'
+import { Footer, Header, SectionHeading } from './Layout'
+import { Inquiry } from './Inquiry'
 import {
   catalog,
   company,
@@ -9,6 +20,8 @@ import {
   email,
   factory,
   home,
+  inquiryHref,
+  privacy,
   mapLink,
   mounting,
   notFound,
@@ -22,7 +35,6 @@ import {
 } from './catalog'
 
 type Page = typeof home
-type Request = (topic: string) => void
 
 function Breadcrumbs({ page, parent }: { page: Page; parent?: Page }) {
   return (
@@ -53,7 +65,7 @@ function Listing({ page }: { page: typeof catalog }) {
   )
 }
 
-function Detail({ item, request }: { item: Offering; request: Request }) {
+function Detail({ item }: { item: Offering }) {
   const parent = products.includes(item) ? catalog : services.includes(item) ? processing : undefined
   const related = parent ? parent.items.filter((other) => other !== item).slice(0, 3) : products.slice(0, 3)
   return (
@@ -63,9 +75,9 @@ function Detail({ item, request }: { item: Offering; request: Request }) {
         <div>
           <h1>{item.title}</h1>
           <p className="lead">{item.summary}</p>
-          <button className="btn" onClick={() => request(item.title)}>
+          <a className="btn" href={inquiryHref(item.path)}>
             Запросить расчёт <ArrowUpRight />
-          </button>
+          </a>
         </div>
         <img src={'/images/' + item.image + '.webp'} alt={item.title} />
       </section>
@@ -85,8 +97,8 @@ function Detail({ item, request }: { item: Offering; request: Request }) {
                 </li>
               ))}
             </ul>
-            <a className="text-link" href={'mailto:' + email + '?subject=' + encodeURIComponent(item.title)}>
-              Отправить чертежи <Mail size={18} />
+            <a className="text-link" href={inquiryHref(item.path)}>
+              Отправить чертежи <Paperclip size={18} />
             </a>
           </div>
         </section>
@@ -159,7 +171,6 @@ function CompanyDetails() {
     return () => window.removeEventListener('hashchange', revealDetails)
   }, [])
   const data = [
-    ['Организация', 'ООО «ТК Борус»'],
     ['Юридический и фактический адрес', 'Россия, 660118, г. Красноярск, Северное шоссе, 23'],
     ['ИНН / КПП', '2466299862 / 246601001'],
     ['ОГРН', '1242400016561'],
@@ -167,7 +178,10 @@ function CompanyDetails() {
   return (
     <details ref={details} id="details">
       <summary>
-        Реквизиты компании <ChevronDown />
+        <span>ООО «ТК Борус»</span>
+        <span className="details-action">
+          Реквизиты компании <ChevronDown size={20} />
+        </span>
       </summary>
       <dl>
         {data.map(([label, value]) => (
@@ -211,18 +225,63 @@ function Contacts() {
         </div>
         <CompanyDetails />
       </section>
+      <Inquiry />
     </>
   )
 }
 
-function Content({ page, request }: { page: Page; request: Request }) {
-  if (page === home) return <Home request={request} />
+function Privacy() {
+  return (
+    <>
+      <Breadcrumbs page={privacy} />
+      <article className="page wrap privacy">
+        <h1>{privacy.title}</h1>
+        <p className="lead">ООО «ТК Борус», ИНН 2466299862, г. Красноярск, Северное шоссе, 23.</p>
+        <h2>Форма заявки</h2>
+        <p>
+          Сейчас сайт работает в тестовом режиме. Пожалуйста, используйте вымышленные контакты и тестовые
+          файлы. ФИО, телефон, электронная почта, описание задачи и вложения остаются в браузере. Сайт не
+          отправляет их в компанию и не сохраняет на сервере.
+        </p>
+        <p>
+          Кнопка «Отправить заявку» проверяет заполнение полей и согласие. Вы можете удалить вложения,
+          изменить текст или очистить форму. Браузер может предлагать автозаполнение в соответствии с вашими
+          настройками.
+        </p>
+        <h2>Посещение сайта</h2>
+        <p>
+          Для загрузки страниц сервер получает технические данные запроса, включая IP-адрес, адрес страницы и
+          сведения о браузере. На сайте нет сторонних счётчиков. При переходе на Яндекс Карты действуют
+          правила этого сервиса.
+        </p>
+        <h2>Обращения напрямую</h2>
+        <p>
+          Если вы сами пишете на почту или звоните в компанию, мы используем сообщённые данные для ответа на
+          ваш запрос и подготовки расчёта. Передавайте только необходимые сведения и материалы, которыми
+          вправе делиться.
+        </p>
+        <h2>Как связаться с нами</h2>
+        <p>
+          По вопросам обработки данных, для уточнения или удаления сведений и отзыва согласия напишите на{' '}
+          <a href={'mailto:' + email}>{email}</a> или по адресу компании, указанному выше.
+        </p>
+        <a className="text-link" href={inquiryHref()}>
+          К форме заявки <ArrowRight />
+        </a>
+      </article>
+    </>
+  )
+}
+
+function Content({ page }: { page: Page }) {
+  if (page === home) return <Home />
+  if (page === privacy) return <Privacy />
   if (page === contacts) return <Contacts />
   if (page === company || page === factory) return <About page={page} />
   if (page === catalog || page === processing)
     return <Listing page={page === catalog ? catalog : processing} />
   const item = [...products, ...services, mounting].find((item) => item === page)
-  if (item) return <Detail item={item} request={request} />
+  if (item) return <Detail item={item} />
   return (
     <section className="wrap block">
       <h1>{notFound.title}</h1>
@@ -236,35 +295,26 @@ function Content({ page, request }: { page: Page; request: Request }) {
 
 export default function App({ path }: { path: string }) {
   const page = pages.find((page) => page.path === path) ?? notFound
-  const [subject, setSubject] = useState('')
-  const open = () =>
-    setSubject(
-      [home, company, factory, contacts, notFound].includes(page) ? 'Металлоконструкции' : page.title,
-    )
   return (
     <>
-      <Header path={path} request={open} />
+      <Header path={path} />
       <main>
-        <Content page={page} request={setSubject} />
-        {page !== notFound && (
+        <Content page={page} />
+        {![notFound, contacts, privacy].includes(page) && (
           <section className="cta">
             <div className="wrap">
               <div>
                 <h2>Расчёт стоимости и сроков</h2>
-                <p>
-                  Опишите задачу в заявке или отправьте чертёж с размерами на{' '}
-                  <a href={'mailto:' + email}>{email}</a>.
-                </p>
+                <p>Опишите задачу или приложите чертёж с размерами, чтобы мы могли составить смету.</p>
               </div>
-              <button className="btn" onClick={open}>
+              <a className="btn" href={inquiryHref(path)}>
                 Оставить заявку <ArrowUpRight />
-              </button>
+              </a>
             </div>
           </section>
         )}
       </main>
       <Footer />
-      {subject && <Inquiry subject={subject} close={() => setSubject('')} />}
     </>
   )
 }

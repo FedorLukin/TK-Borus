@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, ChevronDown, Copy, Mail, Menu, Phone, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Phone, X } from 'lucide-react'
 import {
   catalog,
   company,
   contacts,
   email,
   factory,
+  inquiryHref,
+  privacy,
   mapLink,
   mounting,
   phone,
@@ -32,7 +34,7 @@ function Brand() {
   )
 }
 
-export function Header({ path, request }: { path: string; request: () => void }) {
+export function Header({ path }: { path: string }) {
   const [active, setActive] = useState('')
   const [mobile, setMobile] = useState(false)
   const header = useRef<HTMLElement>(null)
@@ -75,11 +77,10 @@ export function Header({ path, request }: { path: string; request: () => void })
     }
   }, [mobile])
 
-  function openRequest() {
+  function closeMenu() {
     setActive('')
     if (mobile) toggle.current?.focus()
     setMobile(false)
-    request()
   }
 
   return (
@@ -160,152 +161,19 @@ export function Header({ path, request }: { path: string; request: () => void })
               </div>
             )
           })}
-          <button className="btn mobile-request" onClick={openRequest}>
+          <a className="btn mobile-request" href={inquiryHref(path)} onClick={closeMenu}>
             Оставить заявку <ArrowUpRight />
-          </button>
+          </a>
         </nav>
         <a className="phone" href={phoneLink} aria-label={'Позвонить ' + phone}>
           <Phone size={18} />
           <span>{phone}</span>
         </a>
-        <button className="btn header-request" onClick={openRequest}>
+        <a className="btn header-request" href={inquiryHref(path)} onClick={closeMenu}>
           Оставить заявку
-        </button>
+        </a>
       </div>
     </header>
-  )
-}
-
-export function Inquiry({ subject, close }: { subject: string; close: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
-  const [description, setDescription] = useState('')
-  const [name, setName] = useState('')
-  const [contact, setContact] = useState('')
-  const [draft, setDraft] = useState(false)
-  const [copyState, setCopyState] = useState('')
-  const title = 'Запрос стоимости — ' + subject
-  const body = ['Здравствуйте!', subject, description.trim(), name.trim(), contact.trim()]
-    .filter(Boolean)
-    .join('\n\n')
-  const mailto =
-    'mailto:' + email + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body)
-  useEffect(() => {
-    const element = dialog.current!
-    element.showModal()
-    return () => element.close()
-  }, [])
-  useEffect(() => {
-    heading.current?.focus()
-    dialog.current?.scrollTo(0, 0)
-  }, [draft])
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(body)
-      setCopyState('Скопировано')
-    } catch {
-      setCopyState('Выделите и скопируйте текст письма выше.')
-    }
-  }
-  return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="modal-title"
-      onClose={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.close()
-      }}
-    >
-      <div className="modal-body">
-        <button className="close" aria-label="Закрыть" onClick={() => dialog.current?.close()}>
-          <X />
-        </button>
-        <h2 ref={heading} id="modal-title" tabIndex={-1}>
-          {draft ? 'Черновик заявки' : 'Запросить расчёт'}
-        </h2>
-        {draft ? (
-          <>
-            <p>
-              Откройте письмо, прикрепите чертежи при наличии и отправьте его на <b>{email}</b>.
-            </p>
-            <div className="draft" tabIndex={0} role="region" aria-label="Текст письма">
-              {body}
-            </div>
-            <div className="actions">
-              <a className="btn" href={mailto}>
-                Открыть почту <Mail />
-              </a>
-              <button className="text-link" onClick={copy}>
-                <Copy size={18} /> Скопировать текст
-              </button>
-            </div>
-            <span role="status">{copyState}</span>
-            <button
-              className="edit"
-              onClick={() => {
-                setDraft(false)
-                setCopyState('')
-              }}
-            >
-              Изменить заявку
-            </button>
-          </>
-        ) : (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              setDraft(true)
-            }}
-          >
-            <p>
-              Подготовим черновик письма для <span>{email}</span>. Чертежи можно прикрепить в почтовом
-              приложении.
-            </p>
-            <label>
-              Задача <span>Обязательное поле</span>
-              <textarea
-                required
-                name="description"
-                maxLength={900}
-                value={description}
-                placeholder={subject + '. Укажите размеры, количество и сроки.'}
-                onChange={(event) => {
-                  const value = event.target.value
-                  event.target.setCustomValidity(value.trim() ? '' : 'Опишите задачу')
-                  setDescription(value)
-                }}
-              />
-            </label>
-            <label>
-              Имя
-              <input
-                name="name"
-                autoComplete="name"
-                maxLength={70}
-                value={name}
-                placeholder="Как к вам обращаться"
-                onChange={(event) => setName(event.target.value)}
-              />
-            </label>
-            <label>
-              Телефон или почта для ответа
-              <input
-                name="contact"
-                autoComplete="on"
-                value={contact}
-                maxLength={100}
-                placeholder="Ваш контакт"
-                onChange={(event) => setContact(event.target.value)}
-              />
-            </label>
-            <button className="btn">
-              Подготовить письмо <ArrowRight />
-            </button>
-          </form>
-        )}
-      </div>
-    </dialog>
   )
 }
 
@@ -339,6 +207,7 @@ export function Footer() {
         </div>
         <div className="legal">
           <span>© {new Date().getFullYear()} ООО «ТК Борус»</span>
+          <a href={privacy.path}>{privacy.title}</a>
           <a href="/kontakty/#details">Реквизиты компании</a>
         </div>
       </div>

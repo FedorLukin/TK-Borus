@@ -262,6 +262,25 @@ export const home = {
   summary:
     'Производство и монтаж металлоконструкций под ключ. Каркасы зданий, ангары, навесы, фермы и металлообработка в Красноярске.',
 }
+export const privacy = {
+  path: '/privacy/',
+  title: 'Политика конфиденциальности',
+  summary: 'Какие данные используются при обращении в ООО «ТК Борус» и как связаться с компанией.',
+}
+
+// Pass only a known catalog path in the URL. Personal details stay in the form.
+const topics = [catalog, ...products, processing, ...services, mounting]
+export function inquiryHref(path = '') {
+  if (path === contacts.path) return '#request'
+  const topic = topics.find((item) => item.path === path)
+  return contacts.path + (topic ? '?topic=' + topic.path.slice(1, -1) : '') + '#request'
+}
+
+export function inquiryTopic(search: string) {
+  const value = new URLSearchParams(search).get('topic')
+  return topics.find((item) => item.path === '/' + value + '/')?.title
+}
+
 export const pages = [
   home,
   catalog,
@@ -272,6 +291,7 @@ export const pages = [
   company,
   factory,
   contacts,
+  privacy,
 ]
 export const notFound = {
   path: '/404.html',

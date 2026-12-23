@@ -1,9 +1,18 @@
 import { useState } from 'react'
-import { ArrowRight, Plus } from 'lucide-react'
-import { catalog, factory, mounting, processing, products, services, type Offering } from './catalog'
+import { ArrowRight, Plus, DraftingCompass, ScanLine, ShieldCheck, HardHat, Files } from 'lucide-react'
+import {
+  catalog,
+  factory,
+  inquiryHref,
+  mounting,
+  processing,
+  products,
+  services,
+  type Offering,
+} from './catalog'
 import { SectionHeading } from './Layout'
 
-function Hero({ request }: { request: (topic: string) => void }) {
+function Hero() {
   return (
     <section className="hero">
       <img className="hero-photo" src="/images/structure.webp" alt="" fetchPriority="high" />
@@ -14,9 +23,9 @@ function Hero({ request }: { request: (topic: string) => void }) {
           металлоконструкций
         </h1>
         <p>Изготавливаем и монтируем каркасы зданий, ангары и навесы в&nbsp;Красноярске.</p>
-        <button className="btn" onClick={() => request('Изготовление металлоконструкций')}>
+        <a className="btn" href={inquiryHref()}>
           Запросить расчёт <ArrowRight />
-        </button>
+        </a>
       </div>
     </section>
   )
@@ -107,6 +116,59 @@ export function Workshop() {
   )
 }
 
+function Benefits() {
+  const benefits = [
+    {
+      icon: DraftingCompass,
+      title: 'От эскиза до сметы',
+      text: 'Для начала хватит фото с размерами. Уточним детали и составим спецификацию.',
+    },
+    {
+      icon: ScanLine,
+      title: 'Точная сборка',
+      text: 'Режем металл лазером и собираем крупные узлы на стапелях длиной до 20 метров.',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Контроль качества',
+      text: 'До отгрузки ОТК сверяет размеры с чертежами и проверяет сварные швы.',
+    },
+    {
+      icon: HardHat,
+      title: 'Своя монтажная бригада',
+      text: 'Заранее согласуем график и привезём на площадку оснастку для монтажа.',
+    },
+    {
+      icon: Files,
+      title: 'Документы для сдачи',
+      text: 'Работаем по договору. Передаём заказчику акты и исполнительную документацию.',
+    },
+  ]
+  return (
+    <section className="benefits tint">
+      <div className="wrap block">
+        <SectionHeading link={factory.path} label="О производстве">
+          Почему выбирают «Борус»
+        </SectionHeading>
+        <div className="benefit-grid">
+          <div className="plant-benefit">
+            <img src="/images/plant.webp" loading="lazy" alt="" />
+            <h3>Собственное производство</h3>
+            <p>Два цеха общей площадью 1 000 м² в Красноярске. От резки до сборки на одной площадке.</p>
+          </div>
+          {benefits.map(({ icon: Icon, title, text }) => (
+            <div key={title}>
+              <Icon size={34} strokeWidth={1.65} />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Operations() {
   const [active, setActive] = useState(0)
   return (
@@ -173,10 +235,10 @@ function Questions() {
   )
 }
 
-export default function Home({ request }: { request: (topic: string) => void }) {
+export default function Home() {
   return (
     <>
-      <Hero request={request} />
+      <Hero />
       <section className="wrap block" id="products">
         <SectionHeading link={catalog.path} label="Весь каталог">
           Продукция
@@ -184,7 +246,7 @@ export default function Home({ request }: { request: (topic: string) => void }) 
         <Cards items={products.slice(0, 6)} />
       </section>
       <Operations />
-      <Workshop />
+      <Benefits />
       <Process />
       <Questions />
     </>
