@@ -10,7 +10,8 @@ import {
   MapPin,
   Phone,
 } from 'lucide-react'
-import Home, { Cards, Process, Stats, Workshop } from './Home'
+import { Process } from './Process'
+import Home, { Cards, Stats, Workshop } from './Home'
 import { Footer, Header, SectionHeading } from './Layout'
 import { Inquiry, InquiryProvider, RequestButton } from './Inquiry'
 import {
@@ -239,16 +240,12 @@ function Contacts() {
               На Яндекс Картах <ArrowUpRight size={20} />
             </a>
           </div>
-          <div className="contact-start">
-            <h2>Нужен расчёт?</h2>
-            <RequestButton>
-              Оставить заявку <ArrowUpRight />
-            </RequestButton>
-          </div>
         </div>
         <CompanyDetails />
       </section>
-      <Inquiry />
+      <div className="wrap request-frame">
+        <Inquiry />
+      </div>
     </>
   )
 }

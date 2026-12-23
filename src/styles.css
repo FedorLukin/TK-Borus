@@ -121,7 +121,7 @@ p { line-height: 1.65; color: var(--muted); font-weight: 500; }
 .header-request svg { width: 18px; height: 18px; }
 .hamburger, .mobile-request, .short-label { display: none; }
 
-/* Запасной шрифт сохраняет две строки заголовка до загрузки Oswald. */
+/* Резервный шрифт до загрузки Oswald. */
 @font-face {
   font-family: 'Oswald Fallback';
   src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold');
@@ -138,8 +138,6 @@ p { line-height: 1.65; color: var(--muted); font-weight: 500; }
   margin-inline: clamp(12px, 1.45vw, 36px);
   background: #e6eff9;
 }
-.location { display: flex; align-items: center; gap: 8px; color: #233d60; margin-bottom: clamp(16px,1.6vw,32px); font-weight: 750; font-size: 14px; }
-.location svg { color: var(--blue); }
 .hero-photo { position: absolute; inset: 0; height: 100%; z-index: -1; object-position: left center; }
 .hero-inner {
   width: min(89vw, 1530px);
@@ -148,7 +146,7 @@ p { line-height: 1.65; color: var(--muted); font-weight: 500; }
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  padding-block: 4.2vw 5vw;
+  padding-block: clamp(36px, 4vw, 74px);
 }
 .hero h1 {
   font-family: 'Oswald Variable', 'Oswald Fallback', 'Arial Narrow', sans-serif;
@@ -175,29 +173,12 @@ p { line-height: 1.65; color: var(--muted); font-weight: 500; }
 }
 .hero .secondary:hover { background: white; }
 .hero .secondary:hover svg { transform: translateY(3px); }
-.structure-link {
-  display: flex; flex-direction: column; align-items: center;
-  position: absolute; bottom: 8%; right: 7%; color: white; font-weight: 650;
-}
-.locator, .glass-caption {
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 40px; border: 1px solid #ffffff91;
-  backdrop-filter: blur(15px); transition: transform .3s, background .3s;
-}
-.locator { width: 36px; height: 36px; background: #ffffffed; color: var(--blue); box-shadow: 0 0 0 7px #ffffff42; }
-.glass-caption { position: relative; margin-top: 40px; padding: 13px 20px; gap: 15px; background: #0a213caa; }
-.glass-caption::before { content: ''; position: absolute; bottom: 100%; height: 41px; left: 50%; width: 1px; background: white; }
-.structure-link:is(:hover, :focus-visible) .locator { transform: scale(1.13) rotate(90deg); }
-.structure-link:is(:hover, :focus-visible) .glass-caption { background: var(--blue); }
 @media (prefers-reduced-motion: no-preference) {
   .hero-inner > * { animation: lift .54s cubic-bezier(.21,.76,.32,1) backwards; }
   .hero h1 { animation-delay: .04s; }
   .hero p { animation-delay: .09s; }
   .hero .actions { animation-delay: .14s; }
-  .structure-link { animation: lift .54s .28s backwards; }
-  .locator { animation: ping 2.2s 1s 2; }
 }
-@keyframes ping { 50% { box-shadow: 0 0 0 12px #ffffff20; } }
 .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 30px; }
 .cards {
   display: grid;
@@ -223,19 +204,17 @@ p { line-height: 1.65; color: var(--muted); font-weight: 500; }
   line-height: 1.16;
   letter-spacing: -.03em;
   text-wrap: balance;
-  transition: transform .24s;
+  transition: transform .28s cubic-bezier(.2,.7,.25,1), box-shadow .28s;
   animation: appear .32s;
 }
 .card img, .card::after { position: absolute; inset: 0; height: 100%; z-index: -1; }
-.card img { transition: transform .62s cubic-bezier(.2,.72,.24,1); }
 .card::after { content: ''; background: linear-gradient(0deg,#03152beb, #071b3766 43%, transparent 76%); }
-.card svg {
-  position: absolute; right: 16px; top: 16px; width: 42px; height: 42px; padding: 9px;
-  border-radius: 50%; background: #071d3687; backdrop-filter: blur(12px); border: 1px solid #ffffff80;
-  transition: transform .23s, color .23s, background .23s;
+@media (prefers-reduced-motion: no-preference) {
+  .card:focus-visible { transform: scale(1.025); }
 }
-.card:is(:hover,:focus-visible) svg { transform: rotate(45deg); background: white; color: var(--blue); }
-.card:is(:hover,:focus-visible) img { transform: scale(1.055); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover:not(:active) { transform: scale(1.025); box-shadow: 0 12px 26px #0e2b4a26; }
+}
 @media (min-width: 1081px) {
   #products .cards { grid-template-columns: repeat(12,minmax(0,1fr)); }
   #products li { grid-column: span 4; }
@@ -274,33 +253,6 @@ p { line-height: 1.65; color: var(--muted); font-weight: 500; }
 .stats div { display: flex; flex-direction: column-reverse; gap: 5px; }
 .stats dd { font-weight: 750; font-size: clamp(23px, 2vw, 36px); letter-spacing: -.04em; }
 .stats dt { font-weight: 550; font-size: 14px; color: var(--muted); }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 0; margin-top: 36px; list-style: none; }
-.steps li { position: relative; border-top: 2px solid #d5e0ee; padding-top: 24px; }
-.steps li::before {
-  content: ''; position: absolute; top: -6px; left: 0;
-  width: 10px; height: 10px; border-radius: 50%; background: var(--blue);
-}
-@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .steps { view-timeline: --steps block; }
-    .steps li::after {
-      content: '';
-      position: absolute;
-      inset: -2px 0 auto;
-      height: 2px;
-      background: var(--blue);
-      transform-origin: left;
-      animation: progress linear both;
-      animation-timeline: --steps;
-      animation-range: entry 0% cover 18%;
-    }
-    .steps li:nth-child(2)::after { animation-range: cover 18% cover 29%; }
-    .steps li:nth-child(3)::after { animation-range: cover 29% cover 40%; }
-    .steps li:nth-child(4)::after { animation-range: cover 40% cover 51%; }
-    @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  }
-}
-.steps p { margin-top: 12px; }
 .questions { align-items: start; border-top: 1px solid var(--line); grid-template-columns: 1fr 1.85fr; }
 summary { padding: 24px 0; cursor: pointer; list-style: none; }
 summary svg { color: var(--blue); transition: transform .25s; }

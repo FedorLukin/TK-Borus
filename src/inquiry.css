@@ -1,8 +1,8 @@
 /* Контактные данные */
-.contacts.page { padding-block: 34px var(--space); }
+.contacts.page { padding-block: 34px clamp(28px, 2.6vw, 46px); }
 .contact-grid {
   display: grid;
-  grid-template-columns: 1fr 1.1fr 1.18fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   overflow: hidden;
   margin-top: 32px;
   background: var(--paper);
@@ -27,20 +27,6 @@
 }
 .contact-grid address { text-wrap: balance; }
 .contact-grid a.text-link { display: flex; color: var(--blue); font-size: 16px; min-height: 38px; }
-.contact-grid .contact-start {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  justify-content: space-between;
-  background: linear-gradient(100deg,#051d3ceb,#041e3d60), #0c2e54 url(/images/steel.webp) 62% center / cover;
-  color: white;
-  border: none;
-}
-.contact-start h2 { font-size: clamp(22px, 1.7vw, 28px); padding: 0; }
-.contact-start .btn { background: white; color: var(--ink); min-height: 48px; font-size: 15px; padding-inline: 18px; gap: 14px; }
-.contact-start .btn:hover { color: var(--blue); background: #e9f2ff; }
-.contact-start .btn:focus-visible { outline-color: white; }
-.contact-start .btn svg { width: 18px; }
 #details { border: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
 #details summary { padding: 20px clamp(22px, 2.4vw, 42px); font-size: 17px; }
 .details-action { color: var(--blue); display: inline-flex; gap: 12px; align-items: center; font-size: 16px; }
@@ -56,6 +42,7 @@
 html:has(#request-dialog[open]) { overflow: hidden; }
 #request-dialog {
   width: min(1056px, 94vw);
+  container-type: inline-size;
   max-width: none;
   max-height: none;
   padding: 0;
@@ -95,14 +82,18 @@ html:has(#request-dialog[open]) { overflow: hidden; }
   grid-template-columns: 39% minmax(0, 1fr);
   background: white;
 }
-.embedded {
-  position: relative;
+.request-frame {
   margin-bottom: var(--space);
-  border-radius: 24px;
-  box-shadow: 0 16px 70px #0f304315, 0 0 0 1px #0f304315;
+  padding: clamp(16px, 2.2vw, 40px);
+  background: var(--paper);
+  border-radius: var(--radius);
+  overflow: clip;
+}
+.embedded {
+  border-radius: var(--radius);
+  box-shadow: 0 8px 26px #0f304314, 0 0 0 1px #0f304311;
   scroll-margin-top: 20px;
 }
-.embedded::before { content: ''; position: absolute; inset: calc(var(--space) * -.5) -5% -40px; background: var(--paper); z-index: -1; border-radius: 32px; }
 .request-photo {
   isolation: isolate;
   position: relative;
@@ -115,7 +106,6 @@ html:has(#request-dialog[open]) { overflow: hidden; }
 }
 .request-photo > div { padding: clamp(24px, 3vw, 48px); }
 .request-photo img, .request-photo::after { position: absolute; z-index: -1; height: 100%; inset: 0; }
-.request-photo img { object-position: 54% 37%; }
 .request-photo::after { content: ''; background: linear-gradient(180deg,transparent 50%, #031329a6 70%, #05172e 100%); }
 .request-photo h2 { font-size: clamp(34px, 3vw, 48px); line-height: 1.06; max-width: 10em; }
 .request-photo p { color: #edf5ff; margin-top: 16px; line-height: 1.54; max-width: 38ch; text-wrap: pretty; }
@@ -204,8 +194,30 @@ html:has(#request-dialog[open]) { overflow: hidden; }
 body:has(.embedded, .privacy) footer { border-top: 1px solid var(--line); }
 
 @media (min-width: 861px) {
-  .request-photo { position: sticky; top: var(--header); align-self: start; height: 100%; max-height: max(580px, calc(100dvh - var(--header) - 16px)); }
-  #request-dialog .request-photo { top: 0; max-height: max(520px, calc(100dvh - 44px)); }
+  /* Use the dialog width before the scrollbar appears. Extra files reveal more
+     of the same photograph vertically without zooming or moving it sideways. */
+  #request-dialog { --panel-height: min(100dvh - 44px, 855px); }
+  .dialog-scroll { max-height: var(--panel-height); }
+  #request-dialog .request { grid-template-columns: 39cqw minmax(0,1fr); }
+  .embedded { --panel-height: max(580px, 100dvh - var(--header) - 16px); }
+  .request-photo {
+    position: sticky;
+    top: var(--header);
+    align-self: start;
+    height: 100%;
+    max-height: max(520px, var(--panel-height));
+  }
+  .request-photo img {
+    /* Size the 2:3 source against the available viewport, independent of file count. */
+    --photo-height: clamp(520px, var(--panel-height), 855px);
+    inset: min(50%, var(--photo-height) / 2) auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, var(--photo-height) * 2 / 3);
+    mask-image: linear-gradient(black 68%, transparent);
+    height: auto;
+  }
+  #request-dialog .request-photo { top: 0; }
+  .embedded .request-photo { border-radius: var(--radius) 0 0 var(--radius); }
 }
 @media (max-height: 790px) and (min-width: 861px) {
   #request-dialog .inquiry { padding-block: 26px; }
@@ -214,21 +226,24 @@ body:has(.embedded, .privacy) footer { border-top: 1px solid var(--line); }
 }
 @media (max-width: 1150px) {
   .request { grid-template-columns: 35% minmax(0,1fr); }
+  #request-dialog .request { grid-template-columns: 35cqw minmax(0,1fr); }
   .contact-grid h2 { font-size: 17px; }
   .request-photo p { font-size: 15px; }
 }
-@media (max-width: 1200px) {
-  .contact-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .contact-grid > div:nth-child(3) { border-left: none; border-top: 1px solid #d5dfeb; }
-  .contact-grid > div { padding: 24px; }
-  .contact-grid > div > svg { top: 24px; }
+@media (max-width: 990px) {
+  .contact-grid > div { padding: 20px; }
+  .contact-grid > div > svg { position: static; margin-bottom: 14px; }
+  .contact-grid h2 { padding: 0; }
+  .contact-grid a, .contact-grid address { font-size: 16px; }
 }
 @media (max-width: 860px) {
   #request-dialog { width: min(660px,94vw); }
   .close-dialog { color: white; background: #07162bbd; border: 1px solid #ffffff70; backdrop-filter: blur(16px); }
   .close-dialog:hover { background: var(--ink); color: white; }
-  .request { grid-template-columns: minmax(0, 1fr); }
+  .request, #request-dialog .request { grid-template-columns: minmax(0, 1fr); }
   .request-photo { border-radius: 22px 22px 0 0; }
+  .embedded .request-photo { border-radius: var(--radius) var(--radius) 0 0; }
+  #request-dialog .request-photo img { left: 42cqw; width: 58cqw; }
   .request-photo img { width: 58%; left: auto; object-position: 50% 42%; }
   .request-photo::after { background: linear-gradient(90deg, #09182c 40%, #09182cce 51%, transparent 76%); }
   .request-photo > div { width: 61%; }
@@ -242,14 +257,11 @@ body:has(.embedded, .privacy) footer { border-top: 1px solid var(--line); }
   .contact-grid > div + div { border-top: 1px solid #d5dfeb; border-left: none; }
   .contact-grid > div > svg { position: absolute; top: 22px; width: 21px; height: 21px; right: 22px; }
   .contact-grid h2 { margin-bottom: 4px; padding-right: 26px; }
-  .contacts.page { padding-block: 24px 44px; }
+  .contacts.page { padding-block: 24px 28px; }
   #details summary { flex-wrap: wrap; gap: 10px; }
   .details-action { font-size: 15px; justify-content: space-between; width: 100%; }
 
-  .contact-grid .contact-start { gap: 14px; align-items: center; flex-direction: row; flex-wrap: wrap; border-top: 0; }
-  .contact-start h2 { font-size: 20px; margin: 0; padding: 0; }
-  .contact-start .btn { font-size: 14px; gap: 8px; padding-inline: 14px; min-height: 44px; }
-  .embedded::before { inset: -22px -4% -22px; }
+  .request-frame { padding: 10px; }
   .request-photo h2 { font-size: clamp(25px, 6vw, 34px); }
   .request-photo > div { padding: 22px; width: 61%; }
   .request-photo p { font-size: 14px; }
@@ -270,11 +282,10 @@ body:has(.embedded, .privacy) footer { border-top: 1px solid var(--line); }
   .request-photo > div { padding: 24px 20px; }
   .request-photo p { display: none; }
   .request-photo img { width: 68%; object-position: 50% 42%; }
+  #request-dialog .request-photo img { left: 32cqw; width: 68cqw; }
   .request-photo::after { background: linear-gradient(90deg, #09182c 25%, #09182cbc 46%, transparent 74%); }
   .drop-zone { gap: 12px; padding: 12px; }
   .drop-zone small { font-size: 12px; text-wrap: balance; }
-  .contact-grid .contact-start { flex-direction: column; align-items: start; }
-  .contact-start .btn { padding-inline: 18px; gap: 14px; }
   .embedded .inquiry { padding-inline: 16px; }
   .inquiry { padding: 18px clamp(14px, 5vw, 24px) max(env(safe-area-inset-bottom), 12px); }
   .inquiry label { margin-bottom: 5px; }

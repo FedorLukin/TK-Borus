@@ -48,13 +48,10 @@
   .cards, #products .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card { min-height: 26vw; }
   .hero .btn { padding-inline: 18px; gap: 13px; font-size: 15px; }
-  .structure-link { right: 4%; }
-  .glass-caption { font-size: 14px; }
   .operations, .split, .questions { gap: 4%; }
   .split.page { grid-template-columns: 1.15fr .85fr; }
   .split.page img { aspect-ratio: 1; }
   .benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .steps { grid-template-columns: 1fr 1fr; gap: 32px; }
   .hero h1 { font-size: min(5.5vw, 54px); }
   .hero-inner { min-height: 420px; }
   .hero p { max-width: 43vw; }
@@ -74,10 +71,8 @@
   .hero .btn { padding-inline: 14px; gap: 10px; font-size: 14px; }
   .cta { background-image: linear-gradient(90deg, #081a33f5, #0b2540b8 66%, #0824456b), url(/images/steel.webp); }
   .card { min-height: 30vw; }
-  .card svg { top: 12px; right: 12px; }
   .filters { gap: 7px; }
   .filters button { font-size: 14px; padding-inline: 14px; }
-  .structure-link { display: none; }
   .split.page h1 { font-size: 7vw; }
   .workshop img { height: auto; aspect-ratio: 1.8; }
   .hero-inner { min-height: 380px; }
@@ -99,19 +94,13 @@
   .btn { font-size: 15px; min-height: 52px; padding-inline: 20px; gap: 16px; }
   .actions { gap: 12px; }
   .hero { margin-inline: 8px; background: #e5effb; }
-  .hero-photo { inset: auto 0 0; height: calc(100% - 180px); object-position: 56% bottom; mask-image: linear-gradient(transparent, black 42%); }
+  .hero-photo { inset: auto 0 0; height: min(57%, 420px); object-position: 56% bottom; mask-image: linear-gradient(transparent, black 42%); }
   .hero-inner { min-height: 0; width: 86vw; padding-block: 26px clamp(190px, 54vw, 290px); }
-  .location { font-size: 13px; margin-bottom: 12px; gap: 6px; }
-  .location svg { width: 15px; }
   .hero h1 { font-size: 8.73vw; line-height: 1.15; }
   .hero p { max-width: min(94%, 415px); margin-block: 18px 24px; text-wrap: pretty; }
   .hero .btn { gap: 8px; font-size: clamp(13px,3.55vw,16px); min-height: 48px; padding-inline: clamp(10px,3.4vw,16px); }
   .hero .btn svg { width: 17px; }
   .hero .actions { gap: 8px; }
-  .structure-link { display: flex; right: 6%; bottom: 4%; }
-  .glass-caption { font-size: 12px; padding: 9px 13px; gap: 9px; margin-top: 21px; }
-  .glass-caption::before { height: 22px; }
-  .locator { width: 28px; height: 28px; }
   .filters button { flex-grow: 1; font-size: 13px; padding-inline: 11px; }
   .filters { margin-bottom: 20px; }
   .split.page h1 { font-size: min(7.5vw, 42px); }
@@ -120,7 +109,7 @@
   h3 { font-size: 19px; }
   .section-heading { margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
   .section-heading .text-link { font-size: 14px; gap: 4px; }
-  .steps, .benefit-grid, .cards { grid-template-columns: 1fr; }
+  .benefit-grid, .cards { grid-template-columns: 1fr; }
   #products li:is(:first-child,:last-child) { grid-column: span 2; }
   .benefit-grid { gap: 10px; }
   .benefit-grid > div { padding: 22px; }
@@ -130,16 +119,10 @@
   .benefit-grid p { font-size: 15px; }
   .benefit-grid > div:not(.plant-benefit) p { grid-column: 2; margin-top: 0; }
   .plant-benefit { min-height: 215px; }
-  .steps { margin-top: 24px; gap: 0; }
-  .steps li { padding: 0 0 22px 24px; border-top: none; }
-  .steps li::before { top: 6px; }
-  .steps li:not(:last-child)::after { content: ''; position: absolute; left: 4px; top: 20px; bottom: -2px; width: 2px; background: #d5e0ee; }
-  .steps p { margin-top: 8px; }
   .cards { gap: 12px; }
   .card { min-height: clamp(160px, 46vw, 250px); font-size: 21px; }
   #products .card { min-height: 43vw; font-size: clamp(16px,4.25vw,22px); padding: 14px; }
   #products .cards li:is(:first-child,:last-child) .card { font-size: 21px; }
-  .card svg { width: 35px; height: 35px; padding: 7px; }
   .card::after { background: linear-gradient(0deg,#03152bf7, #071b376e 53%, transparent 85%); }
   .stats { gap: 12px; margin-top: 20px; padding-block: 18px; }
   .stats dd { font-size: 21px; }
@@ -161,7 +144,7 @@
   .short-label { display: block; }
 }
 @media (max-width: 405px) {
-  .hero-photo { height: 58%; object-position: calc(52% + 50vw - 200px) bottom; }
+  .hero-photo { object-position: 60% bottom; }
   .header .header-request { padding-inline: 11px; }
   #products .cards { gap: 9px; }
   #products .card { padding: 11px; min-height: 46vw; }

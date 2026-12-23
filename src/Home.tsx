@@ -2,7 +2,6 @@ import { useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
-  MapPin,
   ArrowRight,
   Plus,
   DraftingCompass,
@@ -14,22 +13,18 @@ import {
 import { catalog, factory, mounting, processing, products, services, type Offering } from './catalog'
 import { SectionHeading } from './Layout'
 import { RequestButton } from './Inquiry'
+import { Process } from './Process'
 
 function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <img className="hero-photo" src="/images/structure.webp" alt="" fetchPriority="high" />
       <div className="wrap hero-inner">
-        <div className="location">
-          <MapPin size={17} />
-          Красноярск
-        </div>
         <h1 id="hero-title">
-          Производство
-          <br />
-          металлоконструкций
+          Изготовление <br />
+          металлоконструкций <br />в Красноярске
         </h1>
-        <p>Изготавливаем и монтируем каркасы зданий, ангары и навесы по вашим чертежам.</p>
+        <p>Каркасы зданий, ангары и навесы под ключ. От первого эскиза до монтажа на объекте.</p>
         <div className="actions">
           <RequestButton>
             Запросить расчёт <ArrowUpRight />
@@ -39,14 +34,6 @@ function Hero() {
           </a>
         </div>
       </div>
-      <a className="structure-link" href={products[0].path}>
-        <span className="locator" aria-hidden="true">
-          <Plus size={19} />
-        </span>
-        <span className="glass-caption">
-          Каркасы зданий <ArrowUpRight size={17} />
-        </span>
-      </a>
     </section>
   )
 }
@@ -78,33 +65,10 @@ export function Cards({ items }: { items: Offering[] }) {
           <a className="card" href={item.path}>
             <img loading="lazy" src={'/images/' + item.image + '.webp'} alt="" />
             <span>{item.title}</span>
-            <ArrowUpRight />
           </a>
         </li>
       ))}
     </ul>
-  )
-}
-
-export function Process() {
-  const steps = [
-    ['Заявка', 'Пришлите чертёж, техническое задание или фотографию с размерами.'],
-    ['Смета и договор', 'Составим спецификацию и смету. Согласуем график изготовления и монтажа.'],
-    ['Изготовление', 'Подготовим детали, соберём узлы в цехе и проверим геометрию и сварные швы.'],
-    ['Монтаж и сдача', 'Смонтируем конструкции на объекте, передадим акты и исполнительную документацию.'],
-  ]
-  return (
-    <section className="wrap block">
-      <h2>Как мы работаем</h2>
-      <ol className="steps">
-        {steps.map(([title, text]) => (
-          <li key={title}>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
   )
 }
 

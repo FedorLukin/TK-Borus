@@ -221,6 +221,12 @@ test('Все типы страниц открывают форму на мест
     const url = page.url()
     assert.equal(await page.locator('a[href*="#request"]').count(), 0)
     const triggers = page.locator('main [aria-haspopup="dialog"]')
+    if (path === '/kontakty/') {
+      assert.equal(await triggers.count(), 0)
+      assert.equal(await page.getByRole('form').count(), 1)
+      assert.equal(await page.locator('.contact-grid > div').count(), 3)
+      continue
+    }
     assert((await triggers.count()) > 0)
     for (const trigger of await triggers.all()) {
       await trigger.click()
@@ -245,4 +251,82 @@ test('Категории каталога меняют список и сооб�
   assert.equal(await list.count(), 2)
   await page.getByRole('button', { name: 'Все', exact: true }).press('Space')
   assert.equal(await list.count(), 9)
+})
+
+for (const viewport of [phone, desktop]) {
+  test('Фото сохраняет масштаб при добавлении и удалении вложений, ширина ' + viewport.width, async (t) => {
+    const page = await openPage(t, viewport, '/kontakty/')
+    const contacts = await page.locator('.contact-grid').boundingBox()
+    const frame = await page.locator('.request-frame').boundingBox()
+    assert.equal(frame.x, contacts.x)
+    assert.equal(frame.width, contacts.width)
+    for (const modal of [false, true]) {
+      if (modal) await page.locator('.header-request').click()
+      const request = page.locator(modal ? '#modal-request' : '#request')
+      const image = request.locator('.request-photo img')
+      await image.evaluate((img) => {
+        img.loading = 'eager'
+        return img.decode()
+      })
+      const photo = request.locator('.request-photo')
+      const before = await image.boundingBox()
+      const width = (await photo.boundingBox()).width
+      const picker = request.locator('input[type=file]').first()
+      for (const count of [1, 9, 0]) {
+        if (count)
+          await picker.setInputFiles(Array.from({ length: count }, (_, i) => file(count + '-' + i + '.pdf')))
+        else await request.getByRole('button', { name: 'Очистить форму' }).click()
+        const after = await image.boundingBox()
+        const column = await photo.boundingBox()
+        assert.equal(await request.getByRole('listitem').count(), count === 9 ? 10 : count)
+        assert.equal(after.width, before.width)
+        assert.equal(after.height, before.height)
+        assert.equal(after.x, before.x)
+        assert.equal(column.width, width)
+        assert(after.y <= column.y + 1 && after.y + after.height >= column.y + column.height - 1)
+        if (modal && viewport === desktop) assert(Math.abs(after.y - before.y) < 1)
+      }
+    }
+  })
+
+  test('Маршрут заказа доступен мышью и клавиатурой, ширина ' + viewport.width, async (t) => {
+    const page = await openPage(t, viewport, '/')
+    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1)
+    assert.equal(
+      await page.getByRole('heading', { name: 'Изготовление металлоконструкций в Красноярске' }).count(),
+      1,
+    )
+    assert.equal(await page.locator('.hero a[href*="karkasy"], #products .card svg').count(), 0)
+    const tabs = page.getByRole('tab')
+    const panel = page.getByRole('tabpanel')
+    assert.equal(await tabs.count(), 4)
+    const rect = await page.locator('.process-board').boundingBox()
+    await tabs.first().press(viewport === phone ? 'ArrowRight' : 'ArrowDown')
+    assert(await focused(tabs.nth(1)))
+    assert.match(await panel.innerText(), /Спецификация/)
+    await page.keyboard.press('End')
+    assert.equal(await tabs.last().getAttribute('aria-selected'), 'true')
+    assert.match(await panel.innerText(), /акты и исполнительную документацию/)
+    await tabs.nth(2).click()
+    assert.match(await panel.innerText(), /качество сварных швов/)
+    assert.equal(await page.locator('.frame-drawing').getAttribute('data-view'), 'inspection')
+    await page.keyboard.press('Home')
+    assert(await focused(tabs.first()))
+    assert.equal((await page.locator('.process-board').boundingBox()).height, rect.height)
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  })
+}
+test('При наведении увеличивается вся карточка, а фотография не приближается отдельно', async (t) => {
+  const page = await openPage(t, desktop, '/')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const card = page.locator('#products .card').first()
+  await card.hover()
+  await card.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
+  assert(
+    await card.evaluate(
+      (el) =>
+        el.getBoundingClientRect().width > el.offsetWidth &&
+        getComputedStyle(el.querySelector('img')).transform === 'none',
+    ),
+  )
 })

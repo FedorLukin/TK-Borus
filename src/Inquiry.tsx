@@ -206,7 +206,7 @@ export function Inquiry({ modal = false }: { modal?: boolean }) {
   }
 
   return (
-    <section className={modal ? 'request' : 'wrap request embedded'} id={id} aria-labelledby={id + '-title'}>
+    <section className={modal ? 'request' : 'request embedded'} id={id} aria-labelledby={id + '-title'}>
       <div className="request-photo">
         <img src="/images/welder.webp" alt="" loading={modal ? 'eager' : 'lazy'} />
         <div>
