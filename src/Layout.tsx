@@ -6,7 +6,6 @@ import {
   contacts,
   email,
   factory,
-  inquiryHref,
   privacy,
   mapLink,
   mounting,
@@ -14,6 +13,7 @@ import {
   phoneLink,
   processing,
 } from './catalog'
+import { RequestButton } from './Inquiry'
 
 type Link = { title: string; path: string }
 type NavItem = Link & { items?: Link[] }
@@ -37,9 +37,17 @@ function Brand() {
 export function Header({ path }: { path: string }) {
   const [active, setActive] = useState('')
   const [mobile, setMobile] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const hoverTimer = useRef<number>(undefined)
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
 
   useEffect(() => {
     function close() {
@@ -84,7 +92,7 @@ export function Header({ path }: { path: string }) {
   }
 
   return (
-    <header ref={header} className="header">
+    <header ref={header} className="header" data-scrolled={scrolled}>
       <div className="wrap header-inner">
         <Brand />
         <button
@@ -101,7 +109,7 @@ export function Header({ path }: { path: string }) {
           {mobile ? <X /> : <Menu />}
         </button>
         <nav id="navigation" aria-label="Основное меню" className={mobile ? 'opened' : ''}>
-          {navigation.map((group) => {
+          {navigation.map((group, index) => {
             const open = active === group.path
             const current = path.startsWith(group.path) || group.items?.some((link) => link.path === path)
             return (
@@ -130,6 +138,7 @@ export function Header({ path }: { path: string }) {
                       type="button"
                       aria-label={'Подменю «' + group.title + '»'}
                       aria-expanded={open}
+                      aria-controls={open ? 'submenu-' + index : undefined}
                       onClick={() => {
                         window.clearTimeout(hoverTimer.current)
                         setActive(open ? '' : group.path)
@@ -138,7 +147,7 @@ export function Header({ path }: { path: string }) {
                       <ChevronDown size={16} />
                     </button>
                     {open && (
-                      <div className="submenu">
+                      <div className="submenu" id={'submenu-' + index}>
                         {group.items.map((item) => (
                           <a
                             key={item.path}
@@ -161,17 +170,18 @@ export function Header({ path }: { path: string }) {
               </div>
             )
           })}
-          <a className="btn mobile-request" href={inquiryHref(path)} onClick={closeMenu}>
+          <RequestButton className="btn mobile-request" onOpen={closeMenu}>
             Оставить заявку <ArrowUpRight />
-          </a>
+          </RequestButton>
         </nav>
         <a className="phone" href={phoneLink} aria-label={'Позвонить ' + phone}>
           <Phone size={18} />
           <span>{phone}</span>
         </a>
-        <a className="btn header-request" href={inquiryHref(path)} onClick={closeMenu}>
-          Оставить заявку
-        </a>
+        <RequestButton className="btn header-request">
+          <span>Оставить заявку</span>
+          <span className="short-label">Заявка</span> <ArrowUpRight />
+        </RequestButton>
       </div>
     </header>
   )

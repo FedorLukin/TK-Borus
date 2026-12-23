@@ -2,6 +2,7 @@ export interface Offering {
   path: string
   title: string
   image: string
+  group?: string
   summary: string
   details: string
   requirements: string[]
@@ -12,6 +13,7 @@ export const products: Offering[] = [
     path: '/produktsiya/karkasy/',
     title: 'Каркасы зданий',
     image: 'frame',
+    group: 'Здания и навесы',
     summary: 'Изготавливаем комплекты стальных конструкций для промышленных зданий, складов и мастерских.',
     details:
       'Сверяем комплектность колонн, балок и ферм с чертежами. Крупные узлы собираем на стапелях и проверяем геометрию до выезда на площадку. Последовательность изготовления согласуем с графиком монтажа.',
@@ -25,6 +27,7 @@ export const products: Offering[] = [
     path: '/produktsiya/angary/',
     title: 'Ангары и склады',
     image: 'hangar',
+    group: 'Здания и навесы',
     summary: 'Производим и монтируем металлические каркасы для ангаров и быстровозводимых складских зданий.',
     details:
       'Уточняем, какая техника будет заезжать в ангар, где нужны ворота и сколько свободного места требуется внутри. По исходным данным составляем спецификацию каркаса и согласуем объём монтажных работ.',
@@ -38,6 +41,7 @@ export const products: Offering[] = [
     path: '/produktsiya/navesy/',
     title: 'Навесы и козырьки',
     image: 'canopy',
+    group: 'Здания и навесы',
     summary: 'Делаем отдельностоящие навесы, козырьки над входами и укрытия для погрузочных площадок.',
     details:
       'Для предварительной оценки подойдёт фотография с размерами и отмеченными местами опор. Изготовление типового навеса 6 × 4 м обычно занимает 5–7 дней. Дату монтажа согласуем отдельно.',
@@ -51,6 +55,7 @@ export const products: Offering[] = [
     path: '/produktsiya/fermy/',
     title: 'Металлические фермы',
     image: 'truss',
+    group: 'Несущие конструкции',
     summary: 'Собираем стальные фермы для покрытий зданий, ангаров и навесов по проектным чертежам.',
     details:
       'Режем заготовки, подготавливаем узлы сопряжения и собираем фермы на стапелях длиной до 20 метров. В цехе проверяем габариты, расположение монтажных узлов и сварные швы.',
@@ -64,6 +69,7 @@ export const products: Offering[] = [
     path: '/produktsiya/lestnitsy/',
     title: 'Лестницы и площадки',
     image: 'stairs',
+    group: 'Лестницы и ограждения',
     summary: 'Изготавливаем лестничные марши, переходы и площадки обслуживания оборудования.',
     details:
       'Уточняем отметки этажей, конфигурацию проходов и места крепления к зданию. Согласуем исполнение ступеней и настила, расположение поручней и ограждений.',
@@ -77,6 +83,7 @@ export const products: Offering[] = [
     path: '/produktsiya/balki/',
     title: 'Балки и колонны',
     image: 'beam',
+    group: 'Несущие конструкции',
     summary:
       'Выпускаем элементы несущего каркаса по спецификации заказчика, отдельно или в составе комплекта здания.',
     details:
@@ -90,7 +97,8 @@ export const products: Offering[] = [
   {
     path: '/produktsiya/ograzhdeniya/',
     title: 'Ограждения и перила',
-    image: 'stairs',
+    image: 'rails',
+    group: 'Лестницы и ограждения',
     summary: 'Делаем секции ограждений для лестниц, площадок и проходов, в том числе с коваными элементами.',
     details:
       'По эскизу определяем расположение стоек, форму поручней и заполнение секций. Учитываем повороты, примыкания и особенности основания в месте установки.',
@@ -104,6 +112,7 @@ export const products: Offering[] = [
     path: '/produktsiya/zakladnye/',
     title: 'Закладные детали',
     image: 'plate',
+    group: 'Спецзаказы',
     summary: 'Изготавливаем закладные детали для соединения металлоконструкций с бетонными основаниями.',
     details:
       'Ориентируемся на чертежи каждой позиции. Подготавливаем пластины, режем заготовки, собираем и свариваем узлы. Проверяем расположение анкеров и размеры деталей.',
@@ -117,6 +126,7 @@ export const products: Offering[] = [
     path: '/produktsiya/po-chertezham/',
     title: 'Конструкции по чертежам',
     image: 'welding',
+    group: 'Спецзаказы',
     summary:
       'Принимаем заказы на нестандартные металлические конструкции и отдельные узлы по чертежам и эскизам.',
     details:
@@ -134,6 +144,7 @@ export const services: Offering[] = [
     path: '/metalloobrabotka/lazernaya-rezka/',
     title: 'Лазерная резка',
     image: 'laser',
+    group: 'Резка',
     summary: 'Вырезаем из листового металла пластины, фасонки и детали со сложным контуром.',
     details:
       'Для расчёта раскроя проверяем контуры, размеры отверстий и толщину листа. Если деталь предстоит гнуть или сваривать, согласуем последовательность операций в цехе.',
@@ -147,6 +158,7 @@ export const services: Offering[] = [
     path: '/metalloobrabotka/gibka/',
     title: 'Гибка листа и трубы',
     image: 'press',
+    group: 'Формовка',
     summary: 'Гнём листовые заготовки и трубы для каркасов, ограждений и нестандартных изделий.',
     details:
       'Сверяем углы гиба, радиусы и длины прямых участков. Для листовых деталей проверяем развёртку, для труб уточняем сечение и толщину стенки.',
@@ -160,6 +172,7 @@ export const services: Offering[] = [
     path: '/metalloobrabotka/svarka/',
     title: 'Сварка и сборка',
     image: 'welding',
+    group: 'Сварка и сборка',
     summary: 'Собираем и свариваем отдельные узлы, рамы и крупногабаритные конструкции.',
     details:
       'Для повторяемых изделий и длинных элементов используем стапели. Перед сваркой проверяем взаимное положение заготовок, после сборки контролируем размеры и швы.',
@@ -169,6 +182,7 @@ export const services: Offering[] = [
     path: '/metalloobrabotka/valtsovka/',
     title: 'Вальцовка',
     image: 'rolling',
+    group: 'Формовка',
     summary: 'Формируем из металлических заготовок радиусные элементы для конструкций.',
     details:
       'По чертежу проверяем заданный радиус, длину дуги и прямые участки. Возможность вальцовки конкретной заготовки уточняем по материалу и размерам.',
@@ -178,6 +192,7 @@ export const services: Offering[] = [
     path: '/metalloobrabotka/pila/',
     title: 'Ленточнопильная резка',
     image: 'saw',
+    group: 'Резка',
     summary: 'Нарезаем металлопрокат на мерные заготовки для сборки и дальнейшей обработки.',
     details:
       'По ведомости реза распределяем позиции по сечениям и длинам. Уточняем углы торцов и припуски под следующие операции.',
@@ -187,6 +202,7 @@ export const services: Offering[] = [
     path: '/metalloobrabotka/tokarnye-raboty/',
     title: 'Токарные работы',
     image: 'lathe',
+    group: 'Токарные работы',
     summary: 'Вытачиваем оси, втулки и другие детали вращения по чертежам заказчика.',
     details:
       'Уточняем посадочные размеры, требования к поверхности и сопряжённым деталям. Согласуем материал, заготовку и объём партии.',
@@ -200,6 +216,7 @@ export const services: Offering[] = [
     path: '/metalloobrabotka/kovka/',
     title: 'Кузнечные работы',
     image: 'forge',
+    group: 'Формовка',
     summary: 'Изготавливаем кованые элементы для перил, ограждений и декоративных конструкций.',
     details:
       'Согласуем рисунок и размеры по фотографии или эскизу. Для повторяющихся элементов уточняем шаг, количество и расположение в секции.',
@@ -268,17 +285,12 @@ export const privacy = {
   summary: 'Какие данные используются при обращении в ООО «ТК Борус» и как связаться с компанией.',
 }
 
-// Pass only a known catalog path in the URL. Personal details stay in the form.
 const topics = [catalog, ...products, processing, ...services, mounting]
-export function inquiryHref(path = '') {
-  if (path === contacts.path) return '#request'
-  const topic = topics.find((item) => item.path === path)
-  return contacts.path + (topic ? '?topic=' + topic.path.slice(1, -1) : '') + '#request'
-}
-
-export function inquiryTopic(search: string) {
-  const value = new URLSearchParams(search).get('topic')
-  return topics.find((item) => item.path === '/' + value + '/')?.title
+export function inquiryTopic(path: string, search: string) {
+  // Support bookmarked contact forms, but never insert arbitrary query text.
+  const legacy = new URLSearchParams(search).get('topic')
+  const target = path === contacts.path && legacy ? '/' + legacy + '/' : path
+  return topics.find((item) => item.path === target)?.title
 }
 
 export const pages = [

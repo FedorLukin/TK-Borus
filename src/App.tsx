@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import Home, { Cards, Process, Stats, Workshop } from './Home'
 import { Footer, Header, SectionHeading } from './Layout'
-import { Inquiry } from './Inquiry'
+import { Inquiry, InquiryProvider, RequestButton } from './Inquiry'
 import {
   catalog,
   company,
@@ -20,7 +20,6 @@ import {
   email,
   factory,
   home,
-  inquiryHref,
   privacy,
   mapLink,
   mounting,
@@ -53,13 +52,31 @@ function Breadcrumbs({ page, parent }: { page: Page; parent?: Page }) {
 }
 
 function Listing({ page }: { page: typeof catalog }) {
+  const [filter, setFilter] = useState('Все')
+  const groups = new Set(page.items.flatMap((item) => (item.group ? [item.group] : [])))
+  const visible = filter === 'Все' ? page.items : page.items.filter((item) => item.group === filter)
   return (
     <section className="tint">
       <Breadcrumbs page={page} />
       <div className="wrap page">
         <h1>{page.title}</h1>
         <p className="lead">{page.summary}</p>
-        <Cards items={page.items} />
+        <div role="group" aria-label="Фильтр по категориям" className="filters">
+          {['Все', ...groups].map((group) => (
+            <button
+              type="button"
+              key={group}
+              aria-pressed={group === filter}
+              onClick={() => setFilter(group)}
+            >
+              {group}
+            </button>
+          ))}
+        </div>
+        <span className="sr-only" role="status">
+          Найдено направлений — {visible.length}
+        </span>
+        <Cards items={visible} />
       </div>
     </section>
   )
@@ -75,9 +92,9 @@ function Detail({ item }: { item: Offering }) {
         <div>
           <h1>{item.title}</h1>
           <p className="lead">{item.summary}</p>
-          <a className="btn" href={inquiryHref(item.path)}>
+          <RequestButton className="btn">
             Запросить расчёт <ArrowUpRight />
-          </a>
+          </RequestButton>
         </div>
         <img src={'/images/' + item.image + '.webp'} alt={item.title} />
       </section>
@@ -97,9 +114,9 @@ function Detail({ item }: { item: Offering }) {
                 </li>
               ))}
             </ul>
-            <a className="text-link" href={inquiryHref(item.path)}>
+            <RequestButton className="text-link">
               Отправить чертежи <Paperclip size={18} />
-            </a>
+            </RequestButton>
           </div>
         </section>
       </div>
@@ -131,9 +148,9 @@ function About({ page }: { page: Page }) {
               : 'Берём на себя весь цикл работ от подготовки спецификации до монтажа на площадке. Также принимаем заказы на отдельные детали и операции по обработке металла.'}
           </p>
           {plant && <Stats />}
-          <a className="text-link" href={contacts.path}>
-            Связаться с нами <ArrowRight size={20} />
-          </a>
+          <RequestButton className="text-link">
+            Обсудить проект <ArrowUpRight size={20} />
+          </RequestButton>
         </div>
         <img
           src={plant ? '/images/plant.webp' : '/images/welding.webp'}
@@ -217,10 +234,16 @@ function Contacts() {
           <div>
             <MapPin />
             <h2>Производство</h2>
-            <p>Красноярск, Северное шоссе, 23</p>
+            <address>Красноярск, Северное шоссе,&nbsp;23</address>
             <a className="text-link" href={mapLink} target="_blank" rel="noreferrer">
               На Яндекс Картах <ArrowUpRight size={20} />
             </a>
+          </div>
+          <div className="contact-start">
+            <h2>Нужен расчёт?</h2>
+            <RequestButton>
+              Оставить заявку <ArrowUpRight />
+            </RequestButton>
           </div>
         </div>
         <CompanyDetails />
@@ -265,9 +288,9 @@ function Privacy() {
           По вопросам обработки данных, для уточнения или удаления сведений и отзыва согласия напишите на{' '}
           <a href={'mailto:' + email}>{email}</a> или по адресу компании, указанному выше.
         </p>
-        <a className="text-link" href={inquiryHref()}>
+        <RequestButton className="text-link">
           К форме заявки <ArrowRight />
-        </a>
+        </RequestButton>
       </article>
     </>
   )
@@ -296,9 +319,12 @@ function Content({ page }: { page: Page }) {
 export default function App({ path }: { path: string }) {
   const page = pages.find((page) => page.path === path) ?? notFound
   return (
-    <>
+    <InquiryProvider path={path}>
+      <a className="skip" href="#main">
+        К содержанию
+      </a>
       <Header path={path} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Content page={page} />
         {![notFound, contacts, privacy].includes(page) && (
           <section className="cta">
@@ -307,14 +333,14 @@ export default function App({ path }: { path: string }) {
                 <h2>Расчёт стоимости и сроков</h2>
                 <p>Опишите задачу или приложите чертёж с размерами, чтобы мы могли составить смету.</p>
               </div>
-              <a className="btn" href={inquiryHref(path)}>
+              <RequestButton className="btn">
                 Оставить заявку <ArrowUpRight />
-              </a>
+              </RequestButton>
             </div>
           </section>
         )}
       </main>
       <Footer />
-    </>
+    </InquiryProvider>
   )
 }

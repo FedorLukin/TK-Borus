@@ -52,12 +52,19 @@ async function choose(page, button, files) {
 
 for (const viewport of [phone, desktop]) {
   test(
-    'Карточка ведёт к общей форме с темой. Проверка не отправляет запросов, ширина ' + viewport.width,
+    'Карточка открывает диалог с темой на месте. Проверка не отправляет запросов, ширина ' + viewport.width,
     async (t) => {
       const page = await openPage(t, viewport, '/produktsiya/karkasy/')
-      await page.getByRole('link', { name: 'Запросить расчёт' }).press('Enter')
-      await page.waitForURL('**/kontakty/?topic=produktsiya/karkasy#request')
-      const form = page.getByRole('form', { name: 'Заявка на расчёт' })
+      const url = page.url()
+      const trigger = page.getByRole('button', { name: 'Запросить расчёт' })
+      await trigger.press('Enter')
+      const dialog = page.getByRole('dialog', { name: 'Заявка на расчёт' })
+      await dialog.waitFor()
+      assert.equal(page.url(), url)
+      assert(await focused(dialog.getByRole('button', { name: 'Закрыть форму' })))
+      await page.keyboard.press('Tab')
+      const form = dialog.getByRole('form', { name: 'Заявка на расчёт' })
+      assert(await focused(form.getByLabel('ФИО')))
       const message = form.getByLabel('Описание задачи')
       const send = form.getByRole('button', { name: 'Отправить заявку' })
       await send.waitFor()
@@ -141,15 +148,101 @@ for (const viewport of [phone, desktop]) {
       el.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }))
     })
     assert.equal(await rows.count(), 3)
-    assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth))
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   })
 }
-test('Переход из мобильного меню на странице контактов сохраняет заполненные поля', async (t) => {
+
+test('Меню и встроенная форма в контактах используют одни поля и вложения', async (t) => {
   const page = await openPage(t, phone, '/kontakty/')
-  await page.getByLabel('Описание задачи').fill('Склад')
+  const url = page.url()
+  const inline = page.locator('#request')
+  await inline.getByLabel('Описание задачи').fill('Склад')
+  await choose(page, /Прикрепить файлы/, [file('Основание.dwg')])
+  const menu = page.locator('#navigation')
   await page.getByRole('button', { name: 'Открыть меню' }).click()
-  await page.getByRole('link', { name: 'Оставить заявку' }).click()
-  await page.waitForURL('**/kontakty/#request')
-  assert.equal(await page.getByLabel('Описание задачи').inputValue(), 'Склад')
-  assert(await page.getByRole('navigation', { name: 'Основное меню' }).isHidden())
+  await menu.getByRole('button', { name: 'Оставить заявку' }).click()
+  const dialog = page.getByRole('dialog')
+  assert.equal(await dialog.getByLabel('Описание задачи').inputValue(), 'Склад')
+  await dialog.getByRole('button', { name: 'Удалить Основание.dwg' }).click()
+  await dialog.getByLabel('Телефон').fill('+70000000000')
+  await dialog.getByRole('button', { name: 'Закрыть форму' }).click()
+  await dialog.waitFor({ state: 'hidden' })
+  assert(await focused(page.getByRole('button', { name: 'Открыть меню' })))
+  assert.equal(page.url(), url)
+  assert(await menu.isHidden())
+  assert.equal(await inline.getByLabel('Телефон').inputValue(), '+70000000000')
+  assert.equal(await inline.getByRole('listitem').count(), 0)
+})
+
+for (const viewport of [phone, desktop]) {
+  test('Закрытие и повторное открытие из разных мест, ширина ' + viewport.width, async (t) => {
+    const page = await openPage(t, viewport, '/')
+    const url = page.url()
+    const dialog = page.getByRole('dialog')
+    const trigger = page.locator('.cta button')
+    await trigger.scrollIntoViewIfNeeded()
+    const top = await page.evaluate(() => scrollY)
+    await trigger.click()
+    await dialog.getByLabel('ФИО').fill('Иван Петров')
+    await choose(page, /Прикрепить файлы/, [file('план.pdf')])
+    await dialog.getByRole('button', { name: 'Переименовать план.pdf' }).click()
+    await dialog.getByLabel('Новое имя файла').press('Escape')
+    assert(await dialog.isVisible())
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    assert(await focused(trigger))
+    assert.equal(await page.evaluate(() => scrollY), top)
+    await page.locator('.header-request').click()
+    assert.equal(await dialog.getByLabel('ФИО').inputValue(), 'Иван Петров')
+    assert.match(await dialog.getByRole('listitem').innerText(), /план.pdf/)
+    if (viewport === desktop) await page.mouse.click(15, 100)
+    else await dialog.getByRole('button', { name: 'Закрыть форму' }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    assert(await focused(page.locator('.header-request')))
+    assert.equal(page.url(), url)
+  })
+}
+
+test('Все типы страниц открывают форму на месте, включая отправку чертежей и политику', async (t) => {
+  const page = await openPage(t, desktop, '/')
+  for (const path of [
+    '/',
+    '/produktsiya/',
+    '/produktsiya/karkasy/',
+    '/metalloobrabotka/',
+    '/metalloobrabotka/gibka/',
+    '/o-kompanii/',
+    '/proizvodstvo/',
+    '/montazh/',
+    '/kontakty/',
+    '/privacy/',
+  ]) {
+    await page.goto(new URL(path, server.resolvedUrls.local[0]).href)
+    const url = page.url()
+    assert.equal(await page.locator('a[href*="#request"]').count(), 0)
+    const triggers = page.locator('main [aria-haspopup="dialog"]')
+    assert((await triggers.count()) > 0)
+    for (const trigger of await triggers.all()) {
+      await trigger.click()
+      const dialog = page.getByRole('dialog')
+      await dialog.waitFor()
+      assert.equal(page.url(), url)
+      assert(await dialog.evaluate((el) => el.matches(':modal')))
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      assert(await focused(trigger))
+    }
+  }
+})
+
+test('Категории каталога меняют список и сообщают выбор с клавиатуры', async (t) => {
+  const page = await openPage(t, phone, '/produktsiya/')
+  const list = page.locator('main .cards li')
+  assert.equal(await list.count(), 9)
+  const filter = page.getByRole('button', { name: 'Несущие конструкции' })
+  await filter.press('Enter')
+  assert.equal(await filter.getAttribute('aria-pressed'), 'true')
+  assert.equal(await list.count(), 2)
+  await page.getByRole('button', { name: 'Все', exact: true }).press('Space')
+  assert.equal(await list.count(), 9)
 })

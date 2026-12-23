@@ -1,32 +1,52 @@
 import { useState } from 'react'
-import { ArrowRight, Plus, DraftingCompass, ScanLine, ShieldCheck, HardHat, Files } from 'lucide-react'
 import {
-  catalog,
-  factory,
-  inquiryHref,
-  mounting,
-  processing,
-  products,
-  services,
-  type Offering,
-} from './catalog'
+  ArrowDown,
+  ArrowUpRight,
+  MapPin,
+  ArrowRight,
+  Plus,
+  DraftingCompass,
+  ScanLine,
+  ShieldCheck,
+  HardHat,
+  Files,
+} from 'lucide-react'
+import { catalog, factory, mounting, processing, products, services, type Offering } from './catalog'
 import { SectionHeading } from './Layout'
+import { RequestButton } from './Inquiry'
 
 function Hero() {
   return (
-    <section className="hero">
+    <section className="hero" aria-labelledby="hero-title">
       <img className="hero-photo" src="/images/structure.webp" alt="" fetchPriority="high" />
       <div className="wrap hero-inner">
-        <h1>
+        <div className="location">
+          <MapPin size={17} />
+          Красноярск
+        </div>
+        <h1 id="hero-title">
           Производство
           <br />
           металлоконструкций
         </h1>
-        <p>Изготавливаем и монтируем каркасы зданий, ангары и навесы в&nbsp;Красноярске.</p>
-        <a className="btn" href={inquiryHref()}>
-          Запросить расчёт <ArrowRight />
-        </a>
+        <p>Изготавливаем и монтируем каркасы зданий, ангары и навесы по вашим чертежам.</p>
+        <div className="actions">
+          <RequestButton>
+            Запросить расчёт <ArrowUpRight />
+          </RequestButton>
+          <a className="btn secondary" href="#products">
+            Продукция <ArrowDown />
+          </a>
+        </div>
       </div>
+      <a className="structure-link" href={products[0].path}>
+        <span className="locator" aria-hidden="true">
+          <Plus size={19} />
+        </span>
+        <span className="glass-caption">
+          Каркасы зданий <ArrowUpRight size={17} />
+        </span>
+      </a>
     </section>
   )
 }
@@ -52,19 +72,17 @@ export function Stats() {
 
 export function Cards({ items }: { items: Offering[] }) {
   return (
-    <div className="cards">
+    <ul className="cards">
       {items.map((item) => (
-        <a className="card" key={item.path} href={item.path}>
-          <div className="crop">
+        <li key={item.path}>
+          <a className="card" href={item.path}>
             <img loading="lazy" src={'/images/' + item.image + '.webp'} alt="" />
-          </div>
-          <div>
-            {item.title}
-            <ArrowRight />
-          </div>
-        </a>
+            <span>{item.title}</span>
+            <ArrowUpRight />
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
@@ -187,7 +205,9 @@ function Operations() {
               key={item.path}
               onFocus={() => setActive(index)}
               onMouseEnter={() => setActive(index)}
+              className={index === active ? 'previewing' : undefined}
             >
+              <img loading="lazy" className="op-thumb" src={'/images/' + item.image + '.webp'} alt="" />
               {item.title}
               <ArrowRight />
             </a>
@@ -239,7 +259,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <section className="wrap block" id="products">
+      <section className="wrap block" id="products" tabIndex={-1}>
         <SectionHeading link={catalog.path} label="Весь каталог">
           Продукция
         </SectionHeading>

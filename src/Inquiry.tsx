@@ -1,18 +1,42 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Info } from 'lucide-react'
-import { Attachments, type Attachment } from './Attachments'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
+import { ArrowUpRight, Info, UserRound, Mail, Phone, X } from 'lucide-react'
+import { Attachments, useAttachments } from './Attachments'
 import { inquiryTopic, privacy } from './catalog'
 
 const fields = [
-  { name: 'fullname', label: 'ФИО', placeholder: 'Иванов Иван Иванович', type: 'text', complete: 'name' },
+  {
+    name: 'fullname',
+    icon: UserRound,
+    label: 'ФИО',
+    placeholder: 'Иванов Иван Иванович',
+    type: 'text',
+    complete: 'name',
+  },
   {
     name: 'email',
+    icon: Mail,
     label: 'Электронная почта',
     placeholder: 'name@example.ru',
     type: 'email',
     complete: 'email',
   },
-  { name: 'phone', label: 'Телефон', placeholder: '+7 (___) ___-__-__', type: 'tel', complete: 'tel' },
+  {
+    name: 'phone',
+    icon: Phone,
+    label: 'Телефон',
+    placeholder: '+7 (___) ___-__-__',
+    type: 'tel',
+    complete: 'tel',
+  },
 ] as const
 
 type Errors = Partial<Record<'fullname' | 'email' | 'phone' | 'consent' | 'rename', string>>
@@ -42,120 +66,224 @@ function validate(data: FormData) {
   return problems
 }
 
-export function Inquiry() {
-  const [files, setFiles] = useState<Attachment[]>([])
-  const [errors, setErrors] = useState<Errors>({})
+const empty = { fullname: '', email: '', phone: '', message: '', consent: false }
+function useInquiry(path: string) {
+  const [values, setValues] = useState(empty)
+  const attachments = useAttachments()
   const [ready, setReady] = useState(false)
+  const [errors, setErrors] = useState<Errors>({})
   const [checked, setChecked] = useState(false)
-  const [generation, setGeneration] = useState(0)
-  const message = useRef<HTMLTextAreaElement>(null)
-  const result = useRef<HTMLParagraphElement>(null)
+
   useEffect(() => {
-    const topic = inquiryTopic(window.location.search)
-    if (topic && message.current && !message.current.value) message.current.value = topic + '. '
+    const topic = inquiryTopic(path, window.location.search)
+    if (topic) setValues({ ...empty, message: topic + '. ' })
     setReady(true)
-  }, [])
+  }, [path])
+
+  function change<K extends keyof typeof empty>(key: K, value: (typeof empty)[K]) {
+    setValues((prev) => ({ ...prev, [key]: value }))
+    setChecked(false)
+    if (key !== 'message') setErrors((prev) => ({ ...prev, [key]: undefined }))
+  }
+  function reset() {
+    setValues(empty)
+    setChecked(false)
+    attachments.reset()
+    setErrors({})
+  }
+
+  return { values, attachments, ready, errors, setErrors, checked, setChecked, reset, change }
+}
+
+const InquiryState = createContext<ReturnType<typeof useInquiry> | null>(null)
+const OpenInquiry = createContext<(() => void) | null>(null)
+
+export function RequestButton({
+  children,
+  className = 'btn',
+  onOpen,
+}: {
+  children: ReactNode
+  className?: string
+  onOpen?: () => void
+}) {
+  const open = useContext(OpenInquiry)
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-haspopup="dialog"
+      aria-controls="request-dialog"
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true })
+        onOpen?.()
+        open?.()
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function InquiryProvider({ path, children }: { path: string; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [visible, setVisible] = useState(false)
+  const draft = useInquiry(path)
+  const outside = useRef(false)
   useEffect(() => {
-    if (checked) result.current?.scrollIntoView({ block: 'nearest' })
-  }, [checked])
+    if (visible) dialog.current?.showModal()
+  }, [visible])
+
+  return (
+    <OpenInquiry.Provider value={() => setVisible(true)}>
+      <InquiryState.Provider value={draft}>
+        {children}
+        <dialog
+          id="request-dialog"
+          aria-label="Заявка на расчёт"
+          ref={dialog}
+          onClose={() => setVisible(false)}
+          onPointerDown={(e) => {
+            outside.current = e.target === e.currentTarget
+          }}
+          onClick={(e) => {
+            if (outside.current && e.target === e.currentTarget) e.currentTarget.close()
+            outside.current = false
+          }}
+        >
+          {visible && (
+            <div className="dialog-content">
+              <button
+                type="button"
+                className="close-dialog"
+                aria-label="Закрыть форму"
+                onClick={() => dialog.current?.close()}
+              >
+                <X size={21} />
+              </button>
+              <div className="dialog-scroll">
+                <Inquiry modal />
+              </div>
+            </div>
+          )}
+        </dialog>
+      </InquiryState.Provider>
+    </OpenInquiry.Provider>
+  )
+}
+
+export function Inquiry({ modal = false }: { modal?: boolean }) {
+  const { values, attachments, ready, errors, setErrors, checked, setChecked, reset, change } =
+    useContext(InquiryState)!
+  const id = modal ? 'modal-request' : 'request'
+  const result = useRef<HTMLParagraphElement>(null)
+
+  const submitted = useRef<HTMLFormElement | null>(null)
+
+  // Only the submitting form may move focus, once its error descriptions are rendered.
+  useLayoutEffect(() => {
+    const form = submitted.current
+    if (!form) return
+    submitted.current = null
+    if (checked) {
+      result.current?.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    const input = form.elements.namedItem(Object.keys(errors)[0])
+    if (input instanceof HTMLElement) {
+      input.focus({ preventScroll: true })
+      input.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
+  }, [errors, checked])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = event.currentTarget
-    const problems = validate(new FormData(form))
+    submitted.current = event.currentTarget
+    const problems = validate(new FormData(event.currentTarget))
     setErrors(problems)
-    const first = Object.keys(problems)[0]
-    if (first) {
-      setChecked(false)
-      const input = form.elements.namedItem(first)
-      if (input instanceof HTMLElement) input.focus()
-      return
-    }
     // Preview only. A future mail API must validate the fields and attachments on the server.
-    setChecked(true)
+    setChecked(Object.keys(problems).length === 0)
   }
 
   return (
-    <section className="wrap request" id="request" aria-labelledby="request-title" tabIndex={-1}>
+    <section className={modal ? 'request' : 'wrap request embedded'} id={id} aria-labelledby={id + '-title'}>
       <div className="request-photo">
-        <img src="/images/estimate.webp" alt="" />
+        <img src="/images/welder.webp" alt="" loading={modal ? 'eager' : 'lazy'} />
         <div>
-          <h2 id="request-title">Обсудим ваш проект</h2>
-          <p>
-            Укажите размеры, количество и желаемые сроки. Для первого расчёта подойдёт даже эскиз от руки.
-          </p>
+          <h2 id={id + '-title'}>Обсудим ваш проект</h2>
+          <p>Укажите размеры, количество и сроки. Для первого расчёта подойдёт даже эскиз от руки.</p>
         </div>
       </div>
       <form
         className="inquiry"
         method="post"
-        aria-label="Заявка на расчёт"
+        aria-labelledby={id + '-form-title'}
+        aria-describedby={id + '-note'}
         noValidate
         onSubmit={submit}
-        onReset={() => {
-          setChecked(false)
-          setFiles([])
-          setErrors({})
-          setGeneration((n) => n + 1)
-        }}
-        onChange={(event) => {
-          setChecked(false)
-          if (!(event.target instanceof HTMLInputElement)) return
-          const key = event.target.name as keyof Errors
-          if (errors[key]) setErrors({ ...errors, [key]: undefined })
+        onReset={(event) => {
+          event.preventDefault()
+          reset()
         }}
       >
-        <h3>Заявка на расчёт</h3>
-        <p className="notice preview-note">
-          <Info size={17} />
-          Тестовый режим. Используйте вымышленные данные. Отправка отключена.
+        <h3 id={id + '-form-title'}>Заявка на расчёт</h3>
+        <p id={id + '-note'} className="notice preview-note">
+          <Info size={16} />
+          Тестовый режим. Данные не отправляются.
         </p>
         <fieldset disabled={!ready}>
           <div className="form-grid">
-            {fields.map(({ name, label, placeholder, type, complete }) => (
-              <div key={name}>
-                <label htmlFor={name}>
-                  {label} <span>*</span>
-                </label>
-                <input
-                  id={name}
-                  type={type}
-                  name={name}
-                  required
-                  placeholder={placeholder}
-                  autoComplete={complete}
-                  maxLength={name === 'phone' ? 25 : 160}
-                  aria-invalid={Boolean(errors[name])}
-                  aria-describedby={errors[name] ? name + '-error' : undefined}
-                />
-                {errors[name] && (
-                  <p className="field-error" id={name + '-error'}>
-                    {errors[name]}
-                  </p>
-                )}
-              </div>
-            ))}
+            {fields.map(({ name, label, icon: Icon, placeholder, type, complete }) => {
+              const inputId = id + '-' + name
+              return (
+                <div key={name}>
+                  <label htmlFor={inputId}>
+                    {label} <span aria-hidden="true">*</span>
+                  </label>
+                  <div className="field-control">
+                    <Icon size={18} />
+                    <input
+                      id={inputId}
+                      type={type}
+                      name={name}
+                      required
+                      placeholder={placeholder}
+                      autoComplete={complete}
+                      value={values[name]}
+                      onChange={(event) => change(name, event.target.value)}
+                      maxLength={name === 'phone' ? 25 : 160}
+                      aria-invalid={Boolean(errors[name])}
+                      aria-describedby={errors[name] ? inputId + '-error' : undefined}
+                    />
+                  </div>
+                  {errors[name] && (
+                    <p className="field-error" id={inputId + '-error'}>
+                      {errors[name]}
+                    </p>
+                  )}
+                </div>
+              )
+            })}
           </div>
           <div>
-            <label htmlFor="message">Описание задачи</label>
+            <label htmlFor={id + '-message'}>Описание задачи</label>
             <textarea
               name="message"
-              ref={message}
-              rows={3}
-              id="message"
+              rows={2}
+              id={id + '-message'}
               maxLength={3000}
+              value={values.message}
+              onChange={(event) => change('message', event.target.value)}
               placeholder="Что нужно изготовить или смонтировать?"
             />
           </div>
           <div>
             <Attachments
-              key={generation}
-              files={files}
+              state={attachments}
               onEdit={() => {
                 setChecked(false)
                 setErrors((prev) => ({ ...prev, rename: undefined }))
               }}
-              onChange={setFiles}
             />
             {errors.rename && (
               <p className="field-error" role="alert">
@@ -169,12 +297,14 @@ export function Inquiry() {
                 type="checkbox"
                 required
                 name="consent"
-                id="consent"
+                id={id + '-consent'}
+                checked={values.consent}
+                onChange={(event) => change('consent', event.target.checked)}
                 aria-invalid={Boolean(errors.consent)}
-                aria-describedby={errors.consent ? 'consent-error' : undefined}
+                aria-describedby={errors.consent ? id + '-consent-error' : undefined}
               />
               <div>
-                <label htmlFor="consent">
+                <label htmlFor={id + '-consent'}>
                   Даю согласие на обработку персональных данных в соответствии с{' '}
                 </label>
                 <a target="_blank" rel="noopener noreferrer" href={privacy.path}>
@@ -183,14 +313,14 @@ export function Inquiry() {
               </div>
             </div>
             {errors.consent && (
-              <p id="consent-error" className="field-error">
+              <p id={id + '-consent-error'} className="field-error">
                 {errors.consent}
               </p>
             )}
           </div>
           <div className="send-row">
             <button type="submit" className="btn">
-              Отправить заявку <ArrowRight />
+              Отправить заявку <ArrowUpRight />
             </button>
             <button type="reset" className="reset">
               Очистить форму

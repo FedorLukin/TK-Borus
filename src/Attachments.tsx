@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react'
-import { Check, FileImage, FileText, Paperclip, Pencil, RefreshCw, Trash2, X } from 'lucide-react'
+import { Check, FileImage, FileText, CloudUpload, Pencil, RefreshCw, Trash2, X } from 'lucide-react'
 
-export type Attachment = { file: File; name: string }
+type Attachment = { file: File; name: string }
 
 const maxFiles = 10
 const maxBytes = 100 * 1024 * 1024
@@ -34,21 +34,43 @@ function splitName(name: string) {
   return index > 0 ? [name.slice(0, index), name.slice(index)] : [name, '']
 }
 
-type Props = {
-  onEdit: () => void
-  files: Attachment[]
-  onChange: (files: Attachment[]) => void
+export function useAttachments() {
+  const [files, setFiles] = useState<Attachment[]>([])
+  const [editing, setEditing] = useState<number | null>(null)
+  const [name, setName] = useState('')
+  const [error, setError] = useState('')
+
+  function reset() {
+    setFiles([])
+    setEditing(null)
+    setName('')
+    setError('')
+  }
+
+  return { files, setFiles, editing, setEditing, name, setName, error, setError, reset }
 }
 
-export function Attachments({ files, onChange, onEdit }: Props) {
+type Props = { state: ReturnType<typeof useAttachments>; onEdit: () => void }
+
+export function Attachments({ state, onEdit }: Props) {
+  const { files, setFiles, editing, setEditing, name, setName, error, setError } = state
+  const list = useRef<HTMLUListElement>(null)
   const picker = useRef<HTMLInputElement>(null)
   const replacement = useRef<HTMLInputElement>(null)
   const replaceAt = useRef(0)
   const addButton = useRef<HTMLButtonElement>(null)
   const [dragging, setDragging] = useState(false)
-  const [editing, setEditing] = useState<number | null>(null)
-  const [name, setName] = useState('')
-  const [error, setError] = useState('')
+
+  function focusRow(index: number, selector = 'button') {
+    requestAnimationFrame(() => list.current?.children[index]?.querySelector<HTMLElement>(selector)?.focus())
+  }
+
+  function cancel(index: number) {
+    setEditing(null)
+    setError('')
+    onEdit()
+    focusRow(index)
+  }
 
   function update(next: Attachment[]) {
     onEdit()
@@ -59,7 +81,8 @@ export function Attachments({ files, onChange, onEdit }: Props) {
     }
     setError('')
     setEditing(null)
-    onChange(next)
+    setFiles(next)
+    return true
   }
 
   function choose(selected: FileList | null, index?: number) {
@@ -68,7 +91,7 @@ export function Attachments({ files, onChange, onEdit }: Props) {
     const next = [...files]
     if (index === undefined) next.push(...entries)
     else next[index] = entries[0]
-    update(next)
+    if (update(next) && index !== undefined) focusRow(index)
   }
 
   function drop(event: DragEvent) {
@@ -83,7 +106,7 @@ export function Attachments({ files, onChange, onEdit }: Props) {
       setError('Введите имя без специальных символов и разделителей пути.')
       return
     }
-    update(files.map((item, i) => (i === index ? { ...item, name: value + ext } : item)))
+    if (update(files.map((item, i) => (i === index ? { ...item, name: value + ext } : item)))) focusRow(index)
   }
 
   return (
@@ -119,11 +142,11 @@ export function Attachments({ files, onChange, onEdit }: Props) {
         }}
         onDragLeave={() => setDragging(false)}
       >
-        <Paperclip size={23} />
+        <CloudUpload size={23} />
         <span>
           <strong>{files.length ? 'Добавить ещё' : 'Прикрепить файлы'}</strong>
-          <span className="drop-tip"> или перетащить сюда</span>
-          <small>Чертежи, эскизы или фото · до 10 файлов, всего до 100 МБ</small>
+          <span className="drop-tip"> или перетащить их сюда</span>
+          <small>До 10 файлов общим размером до 100 МБ</small>
         </span>
       </button>
       {files.length > 0 && (
@@ -132,7 +155,7 @@ export function Attachments({ files, onChange, onEdit }: Props) {
             <span>Вложения ({files.length})</span>
             <span>{size(total(files))}</span>
           </div>
-          <ul className="file-list">
+          <ul className="file-list" ref={list}>
             {files.map(({ file, name: filename }, i) => {
               const [base, ext] = splitName(filename)
               const Icon = file.type.startsWith('image/') ? FileImage : FileText
@@ -147,7 +170,6 @@ export function Attachments({ files, onChange, onEdit }: Props) {
                           aria-label="Новое имя файла"
                           value={name}
                           maxLength={200}
-                          autoFocus
                           onFocus={(e) => e.target.select()}
                           onChange={(e) => {
                             setName(e.target.value)
@@ -160,9 +182,7 @@ export function Attachments({ files, onChange, onEdit }: Props) {
                             }
                             if (e.key === 'Escape') {
                               e.preventDefault()
-                              setEditing(null)
-                              setError('')
-                              onEdit()
+                              cancel(i)
                             }
                           }}
                         />
@@ -180,11 +200,7 @@ export function Attachments({ files, onChange, onEdit }: Props) {
                         type="button"
                         aria-label="Отменить переименование"
                         title="Отменить"
-                        onClick={() => {
-                          setEditing(null)
-                          setError('')
-                          onEdit()
-                        }}
+                        onClick={() => cancel(i)}
                       >
                         <X />
                       </button>
@@ -203,6 +219,7 @@ export function Attachments({ files, onChange, onEdit }: Props) {
                           onEdit()
                           setName(base)
                           setEditing(i)
+                          focusRow(i, 'input')
                           setError('')
                         }}
                       >
